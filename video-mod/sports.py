@@ -5,10 +5,10 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
 
-def wait_job(title, function):
+def wait_job(title, function, heading='Krispijn Sport', error_types=()):
     import xbmc, xbmcgui
     progress = xbmcgui.DialogProgress()
-    progress.create('Krispijn Sport', title)
+    progress.create(heading, title)
     finished = threading.Event()
     result = {}
     def run():
@@ -27,9 +27,9 @@ def wait_job(title, function):
         if 'error' in result:
             from modules.krispijn_sport_sources import SportError
             error = result['error']
-            message = str(error) if isinstance(error, SportError) else 'Ophalen mislukt. Probeer het later opnieuw.'
+            message = str(error) if isinstance(error, (SportError,) + error_types) else 'Ophalen mislukt. Probeer het later opnieuw.'
             progress.close()
-            xbmcgui.Dialog().ok('Krispijn Sport', message)
+            xbmcgui.Dialog().ok(heading, message)
             return None
         return result.get('value')
     finally:

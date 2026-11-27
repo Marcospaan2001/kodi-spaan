@@ -289,3 +289,32 @@ tokens worden niet gelogd. Annuleren laat een bestaande koppeling intact.
 
 De nieuwe koppelcode en accountgegevens worden alleen lokaal opgeslagen nadat
 de accountcontrole is geslaagd. Bij een fout hoef je geen Kodi-gegevens te wissen.
+
+## Gratis TV & Nieuws vanaf 1.2.7
+
+Open TV & Nieuws in het menu van Krispijn Video. De vaste tegels openen zonder
+netwerkaanvragen. Je vindt NPO 1, 2 en 3, NOS Journaal, NOS Nieuws, Meer NPO en
+Regionale omroepen. Meer NPO bevat NPO 1 Extra, NPO 2 Extra en NPO Politiek en Nieuws.
+De regionale selectie bevat de dertien omroepen die NPO in zijn zenderlijst aanbiedt.
+
+Bij de eerste zenderkeuze installeert Kodi zo nodig Retrospect vanuit de officiële
+Kodi-repository. Voltooi de installatie en kies de zender opnieuw. Retrospect
+5.7.40 is gecontroleerd op beschikbaarheid voor Kodi 21. Eventuele eerste-start-
+meldingen of benodigde afspeelcomponenten worden door Retrospect afgehandeld.
+Er wordt geen betaald tv-abonnement of Real-Debrid gebruikt. NPO kan geografische
+beperkingen toepassen. De beschikbaarheid blijft afhankelijk van de omroep.
+
+De eigen hub toont de mappen en uitzendingen van Retrospect. Bij NOS Journaal kies
+je zelf een beschikbare uitzending; de knop claimt niet automatisch de nieuwste
+uitzending af te spelen. Terug brengt je naar het vorige overzicht. Er zijn geen
+videovoorbeelden die automatisch starten en geen permanente tv-achtergrondtaken.
+
+Krispijn zet Retrospects instelling hide_premium aan bij gebruik van TV & Nieuws.
+Hierdoor worden betaalde items ook in Retrospect zelf verborgen. Er worden geen
+accountgegevens ingevuld of gewijzigd. Via Instellen > Gratis TV & Nieuws kun je
+de providerinstellingen openen. Gebruik van TV & Nieuws zet het gratis filter
+opnieuw aan. Niet-ondersteunde of ontbrekende kanalen geven een melding.
+
+Bronnen: https://npo.nl/service/npo-start en
+https://kodi.tv/addons/omega/plugin.video.retrospect/ . De afspeelcomponent is
+Retrospect van Bas Rieter; de code daarvan wordt niet gekopieerd naar Krispijn.

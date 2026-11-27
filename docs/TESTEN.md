@@ -96,3 +96,23 @@ van het venster op het nieuwe Kodi 21-apparaat moeten nog worden bevestigd.
 - [ ] Annuleer een aanvraag; een bestaande koppeling blijft behouden.
 - [ ] Bevestig de code op real-debrid.com/device en wacht op Kodi's accountbevestiging.
 - [ ] Speel daarna een beschikbare filmbron af.
+
+## TV & Nieuws 1.2.7
+
+De NPO guide-channels-API is op 27 november 2026 bereikt en bevatte de zes NPO-
+kanalen plus dertien regionale omroepen. De officiële Kodi 21-catalogus biedt
+Retrospect 5.7.40. De gebruikte kanaal-, zoek- en maproutes zijn nagegaan in de
+Retrospect-broncode. Dit bevestigt de catalogus en integratieroutes, niet het
+volledig afspelen van alle kanalen op een Shield.
+
+Automatische tests controleren de lokale starttegels, exacte zenderselectie
+(NPO 1 versus NPO 1 Extra), NOS Journaal-zoekroute, ontbrekende resultaten,
+providerfouten, uitsluiten van externe routes, het gratis filter en de speler.
+
+- [ ] Open TV & Nieuws zonder Real-Debrid: de zendertegels zijn beschikbaar.
+- [ ] Voltooi een eventuele Retrospect-installatie en kies NPO 1 opnieuw.
+- [ ] Speel NPO 1, 2 en 3 en een regionale omroep af, inclusief geluid en stoppen.
+- [ ] Open NOS Journaal, kies een uitzending en keer terug naar de zendertegels.
+- [ ] Open NOS Nieuws en een beschikbaar videobericht.
+- [ ] Annuleer het ophalen: er mag later geen uitzending starten.
+- [ ] Controleer gedrag bij geografische blokkades of een ontbrekende omroep.
