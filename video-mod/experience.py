@@ -219,6 +219,8 @@ def launch(params=None):
             if control==94:
                 from modules.krispijn_sports import open_sports
                 open_sports(custom_only=True);return
+            if control==81:
+                manage();self.setProperty('account',offline_status(addon));return
             if control==80:
                 query=xbmcgui.Dialog().input('Zoek films en series',defaultt=self.query).strip()
                 if len(query)>=2:self.history=[];self.load('search',query=query);self.setFocusId(60)

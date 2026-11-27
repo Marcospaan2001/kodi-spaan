@@ -267,3 +267,25 @@ bevestigd; die tijden blijven brontijden. Er wordt geen onbevestigd Live-label
 getoond. Als een HLS-masterplaylist resoluties vermeldt, verschijnt bij starten
 welke maximale resolutie de bron aanbiedt. Dit is geen meting van de daadwerkelijk
 afgespeelde kwaliteit. Een bron zonder hogere resolutie wordt niet opgeschaald.
+
+## Real-Debrid koppelen vanaf 1.2.6
+
+Werk Krispijn Video bij naar 1.2.6 en herstart Kodi. Op een nieuw apparaat met
+Kodi 21 kun je bovenin de filmhub op Real-Debrid koppelen drukken, of Instellen
+openen en Real-Debrid kiezen. De status bovenin was in vorige versies alleen
+tekst. In de gewone add-oninstellingen staat nu ook Real-Debrid koppelen.
+
+Er verschijnt onmiddellijk een annuleerbaar venster, ook terwijl de koppelcode
+nog wordt opgehaald. Ga met je telefoon of computer naar
+https://real-debrid.com/device en vul de getoonde code in. Kodi toont de resterende
+tijd en bevestigt de koppeling pas na een geslaagde accountcontrole. Een actief
+abonnement en een gekoppeld account zonder abonnement worden apart vermeld.
+
+De aanmeld- en accountaanvragen gebruiken nu app.real-debrid.com, hetzelfde adres
+als de vastgezette afspeelmodule en tokenvernieuwing. Netwerkfouten, afgewezen
+verzoeken en onverwachte Kodi-fouten leveren een zichtbare melding op. Een
+parameterfout wordt niet meer behandeld als wachten op toestemming. Codes en
+tokens worden niet gelogd. Annuleren laat een bestaande koppeling intact.
+
+De nieuwe koppelcode en accountgegevens worden alleen lokaal opgeslagen nadat
+de accountcontrole is geslaagd. Bij een fout hoef je geen Kodi-gegevens te wissen.

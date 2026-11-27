@@ -75,3 +75,24 @@ beoordeeld. Een niet actieve of laagwaardige bron wordt niet door deze patch ver
 - [ ] Controleer dat een niet actieve uitzending een duidelijke melding geeft.
 - [ ] Controleer dat een beschikbaar alternatief automatisch wordt gebruikt.
 - [ ] Bij een masterplaylist met resoluties verschijnt de aangeboden maximale kwaliteit.
+
+## Real-Debrid 1.2.6
+
+Automatische tests controleren een leeg profiel, het venster vóór de eerste
+netwerkaanvraag, codeweergave, succesvolle accountbevestiging, annuleren tijdens
+een aanvraag, behoud van bestaande tokens bij fouten, terugdraaien van een
+mislukte opslag, veilige foutmeldingen en aanklikbare status in beide hubvarianten.
+De tests gebruiken gesimuleerde API-antwoorden, geen persoonlijk account.
+
+De externe codeaanvraag gaf vanuit de cloudomgeving HTTP 403 met wrong_parameter
+op zowel api.real-debrid.com als app.real-debrid.com. Het nieuwe adres is vastgesteld
+uit de meegeleverde upstream-aanmeld- en afspeelcode. De 403 kan hiermee in deze
+omgeving niet als opgelost worden beschouwd. Een echte koppeling en het renderen
+van het venster op het nieuwe Kodi 21-apparaat moeten nog worden bevestigd.
+
+- [ ] Open op Kodi 21 Real-Debrid via de statusknop bovenin en via Instellen.
+- [ ] Controleer de actie in de gewone add-oninstellingen.
+- [ ] Een venster verschijnt meteen; daarna verschijnt een code of een foutmelding.
+- [ ] Annuleer een aanvraag; een bestaande koppeling blijft behouden.
+- [ ] Bevestig de code op real-debrid.com/device en wacht op Kodi's accountbevestiging.
+- [ ] Speel daarna een beschikbare filmbron af.

@@ -87,7 +87,7 @@
       <textcolor>ffffffff</textcolor>
       <label>$INFO[Window.Property(section)]</label>
     </control>
-    <control type="label">
+    <control type="button" id="81">
       <left>1080</left>
       <top>50</top>
       <width>500</width>
@@ -96,6 +96,13 @@
       <textcolor>ffffffff</textcolor>
       <label>$INFO[Window.Property(account)]</label>
       <visible>!String.IsEqual(Window.Property(sports),true)</visible>
+      <onleft>50</onleft>
+      <onright>80</onright>
+      <onup>50</onup>
+      <ondown>50</ondown>
+      <focusedcolor>ff101217</focusedcolor>
+      <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
+      <texturenofocus colordiffuse="ff202630">white.png</texturenofocus>
     </control>
     <control type="button" id="80">
       <left>1640</left>
@@ -106,13 +113,14 @@
       <label>Zoeken</label>
       <textcolor>ffffffff</textcolor>
       <focusedcolor>ff101217</focusedcolor>
-      <onleft>50</onleft>
+      <onleft condition="!String.IsEqual(Window.Property(sports),true)">81</onleft>
       <onright>50</onright>
       <onup>50</onup>
       <ondown condition="!String.IsEqual(Window.Property(home),true)">60</ondown>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
       <ondown condition="String.IsEqual(Window.Property(home),true)">62</ondown>
+      <onleft condition="String.IsEqual(Window.Property(sports),true)">50</onleft>
     </control>
     <control type="label">
       <left>370</left>
