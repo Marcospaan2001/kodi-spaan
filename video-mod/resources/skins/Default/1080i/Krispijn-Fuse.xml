@@ -224,14 +224,13 @@
       <textcolor>ffffffff</textcolor>
       <focusedcolor>ff101217</focusedcolor>
       <onleft>50</onleft>
-      <onright condition="!String.IsEqual(Window.Property(television),true)">74</onright>
+      <onright>74</onright>
       <onup>80</onup>
       <ondown condition="!String.IsEqual(Window.Property(home),true)">60</ondown>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
       <visible>[!String.IsEqual(Window.Property(welcome),true) + !String.IsEmpty(Window.Property(action))] + !String.IsEqual(Window.Property(sports),true)</visible>
       <ondown condition="String.IsEqual(Window.Property(home),true)">62</ondown>
-      <onright condition="String.IsEqual(Window.Property(television),true)">80</onright>
     </control>
     <control type="button" id="74">
       <left>690</left>
@@ -248,7 +247,7 @@
       <ondown condition="!String.IsEqual(Window.Property(home),true)">60</ondown>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
-      <visible>[[!String.IsEqual(Window.Property(welcome),true) + !String.IsEmpty(Window.Property(action))] + !String.IsEqual(Window.Property(sports),true)] + !String.IsEqual(Window.Property(television),true)</visible>
+      <visible>[[!String.IsEqual(Window.Property(welcome),true) + !String.IsEmpty(Window.Property(action))] + !String.IsEqual(Window.Property(sports),true)]</visible>
       <ondown condition="String.IsEqual(Window.Property(home),true)">62</ondown>
     </control>
     <control type="label">
@@ -496,7 +495,7 @@
       <ondown>80</ondown>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
-      <visible>[[!String.IsEqual(Window.Property(home),true)] + !String.IsEqual(Window.Property(sports),true)] + !String.IsEqual(Window.Property(television),true)</visible>
+      <visible>[[!String.IsEqual(Window.Property(home),true)] + !String.IsEqual(Window.Property(sports),true)]</visible>
       <enable>String.IsEqual(Window.Property(has_previous),true)</enable>
       <disabledcolor>ff555b66</disabledcolor>
     </control>
@@ -515,7 +514,7 @@
       <ondown>80</ondown>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
-      <visible>[[!String.IsEqual(Window.Property(home),true)] + !String.IsEqual(Window.Property(sports),true)] + !String.IsEqual(Window.Property(television),true)</visible>
+      <visible>[[!String.IsEqual(Window.Property(home),true)] + !String.IsEqual(Window.Property(sports),true)]</visible>
       <enable>String.IsEqual(Window.Property(has_next),true)</enable>
       <disabledcolor>ff555b66</disabledcolor>
     </control>
@@ -544,7 +543,7 @@
       <font>font_main</font>
       <textcolor>ffffffff</textcolor>
       <label>$INFO[Window.Property(page)]</label>
-      <visible>[[!String.IsEqual(Window.Property(home),true)] + !String.IsEqual(Window.Property(sports),true)] + !String.IsEqual(Window.Property(television),true)</visible>
+      <visible>[[!String.IsEqual(Window.Property(home),true)] + !String.IsEqual(Window.Property(sports),true)]</visible>
     </control>
     <control type="button" id="82">
       <left>1570</left>
@@ -578,7 +577,7 @@
       <ondown condition="!String.IsEqual(Window.Property(home),true)">60</ondown>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
-      <visible>[[!String.IsEqual(Window.Property(welcome),true) + !String.IsEmpty(Window.Property(action))] + !String.IsEqual(Window.Property(sports),true)] + !String.IsEqual(Window.Property(television),true)</visible>
+      <visible>[[!String.IsEqual(Window.Property(welcome),true) + !String.IsEmpty(Window.Property(action))] + !String.IsEqual(Window.Property(sports),true)]</visible>
       <ondown condition="String.IsEqual(Window.Property(home),true)">62</ondown>
     </control>
     <control type="button" id="90">

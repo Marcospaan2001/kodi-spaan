@@ -6,7 +6,7 @@ import threading
 from pathlib import Path
 from urllib.parse import urlencode
 
-NAV=[('home','Filmavond'),('trending','Trending'),('cinema','Bioscoop'),('tv','Series'),('sports','Sport'),('television','TV & Nieuws'),('genres','Genres en filters'),('continue','Verder kijken'),('stop','Afspelen stoppen'),('settings','Instellen')]
+NAV=[('home','Filmavond'),('trending','Trending'),('cinema','Bioscoop'),('tv','Series'),('sports','Sport'),('genres','Genres en filters'),('continue','Verder kijken'),('stop','Afspelen stoppen'),('settings','Instellen')]
 BASE='plugin://plugin.video.krispijn/?'
 
 
@@ -22,7 +22,6 @@ def launch(params=None):
     import xbmc,xbmcgui,xbmcaddon,xbmcvfs
     from modules.krispijn_catalogue import from_kodi, CatalogueError, seasonal_selection
     from modules.krispijn_accounts import offline_status,manage
-    from modules.krispijn_television import TelevisionError
     from modules.krispijn_playback_setup import migrate
     addon=xbmcaddon.Addon('plugin.video.krispijn')
     marker=xbmcgui.Window(10000)
@@ -64,7 +63,6 @@ def launch(params=None):
             self.setProperty('welcome','true' if section=='home' else '')
             self.setProperty('home','true' if section=='home' else '')
             self.setProperty('sports','true' if section=='sports' else '')
-            self.setProperty('television','true' if section=='television' else '')
             self.setProperty('sport_choice',self.extra.get('sport',''))
             self.setProperty('sport_items','')
             self.setProperty('season_title',seasonal_selection()[0])
@@ -102,9 +100,6 @@ def launch(params=None):
                     elif section=='sports':
                         from modules.krispijn_sport_sources import hub_events
                         data=hub_events(extra.get('sport',''),profile,addon.getAddonInfo('path'),extra.get('refresh',False))
-                    elif section=='television':
-                        from modules.krispijn_television import catalog
-                        data=catalog(addon.getAddonInfo('path'),extra.get('view','home'),extra.get('url',''))
                     elif section=='continue':data=self.progress()
                     else:
                         if section=='action':extra.update(media='movie',genres='28')
@@ -115,7 +110,7 @@ def launch(params=None):
                 except Exception as error:
                     if self.closed or gen!=self.generation:continue
                     self.setProperty('loading','')
-                    self.setProperty('status',str(error) if isinstance(error,(CatalogueError,TelevisionError)) else 'Dit overzicht kon niet laden. Kies Opnieuw.')
+                    self.setProperty('status',str(error) if isinstance(error,CatalogueError) else 'Dit overzicht kon niet laden. Kies Opnieuw.')
                     xbmc.log('Krispijn catalogus: '+type(error).__name__,xbmc.LOGERROR)
 
         def present(self,data,section,page,cid=60):
@@ -127,7 +122,7 @@ def launch(params=None):
                 if kind=='episode':title=f"{row.get('episode_number','')}. {title}"
                 item=xbmcgui.ListItem(label=title)
                 poster=row.get('poster_path') or row.get('still_path') or ''
-                poster='https://image.tmdb.org/t/p/w342'+poster if poster.startswith('/') and kind not in ('sport_event','tv_channel') else poster
+                poster='https://image.tmdb.org/t/p/w342'+poster if poster.startswith('/') and kind != 'sport_event' else poster
                 item.setArt({'poster':poster or 'DefaultVideo.png','thumb':poster or 'DefaultVideo.png'})
                 item.setProperty('score',f"TMDb {float(row.get('vote_average') or 0):.1f}" if row.get('vote_average') else '')
                 item.setProperty('group',row.get('krispijn_group',''))
@@ -137,7 +132,7 @@ def launch(params=None):
                 item.setProperty('progress',str(int(percent)))
                 item.setProperty('has_progress','true' if percent>0 else '')
                 item.setProperty('caption',f'{int(percent)}% bekeken' if percent>0 else item.getProperty('score'))
-                item.setProperty('kind',{'movie':'FILM','tvshow':'SERIE','season':'SEIZOEN','episode':'AFLEVERING','sport_event':'SPORT','tv_channel':'TV'}[kind])
+                item.setProperty('kind',{'movie':'FILM','tvshow':'SERIE','season':'SEIZOEN','episode':'AFLEVERING','sport_event':'SPORT'}[kind])
                 items.append(item)
                 if kind in ('movie','tvshow') and not row.get('krispijn_route'):self.artist[f"{kind}:{row['id']}"]=row
             if cid==62 and not items:items.append(xbmcgui.ListItem(label='Nog geen titels'))
@@ -155,7 +150,6 @@ def launch(params=None):
             self.setProperty('status',('Bewaarde resultaten: geen verbinding' if data.get('stale') else f'{len(items)} titels') if items else ('Hier staan straks je onafgekeken films en afleveringen.' if section=='continue' else 'Geen resultaten. Probeer een andere zoekterm of categorie.'))
             self.setProperty('loading','')
             if data.get('home_label'):self.setProperty('status',data['home_label']+(' · Seizoenskeuze niet bereikbaar' if data.get('stale') else ''))
-            if section=='television':self.setProperty('status',data.get('status',''))
             if section=='sports':
                 self.setProperty('status',data.get('status',''))
                 self.setProperty('sport_items','true' if items else '')
@@ -200,7 +194,7 @@ def launch(params=None):
                 self.setProperty('action','')
                 self.getControl(201).setImage('')
                 return
-            self.setProperty('action',('Zender bekijken' if row.get('tv_action')=='live' else 'Uitzending afspelen' if row.get('tv_action')=='play' else 'Openen') if row['krispijn_type']=='tv_channel' else 'Stream bekijken' if row['krispijn_type']=='sport_event' else 'Verder kijken' if row.get('krispijn_progress') else 'Film afspelen' if row['krispijn_type']=='movie' else 'Aflevering afspelen' if row['krispijn_type']=='episode' else 'Bekijk afleveringen' if row['krispijn_type']=='season' else 'Bekijk seizoenen')
+            self.setProperty('action','Stream bekijken' if row['krispijn_type']=='sport_event' else 'Verder kijken' if row.get('krispijn_progress') else 'Film afspelen' if row['krispijn_type']=='movie' else 'Aflevering afspelen' if row['krispijn_type']=='episode' else 'Bekijk afleveringen' if row['krispijn_type']=='season' else 'Bekijk seizoenen')
             self.setProperty('title',row.get('title') or row.get('name',''))
             self.setProperty('overview',row.get('overview') or 'Kies deze titel om verder te gaan.')
             year=(row.get('release_date') or row.get('first_air_date') or row.get('air_date') or '')[:4]
@@ -256,28 +250,6 @@ def launch(params=None):
                 if control in (60,62,63):self.active_list=control
                 row=self.selected()
                 if not row:return
-                if row['krispijn_type']=='tv_channel':
-                    from modules import krispijn_television as television
-                    action,value=row['tv_action'],row['tv_value']
-                    if action in ('regional','extra'):
-                        self.history.append((self.section,self.page,self.query,dict(self.extra)))
-                        self.load('television',extra={'view':action});return
-                    try:
-                        if not television.ensure_ready():return
-                        from modules.krispijn_sports import wait_job
-                        if action=='live':
-                            url=wait_job('Zender ophalen…',lambda:television.live_url(value),heading='TV & Nieuws',error_types=(television.TelevisionError,))
-                            if url:television.play(url)
-                            return
-                        if action=='journal':
-                            value=wait_job('NOS Journaal ophalen…',television.journal_url,heading='TV & Nieuws',error_types=(television.TelevisionError,))
-                            if not value:return
-                        if action=='play':television.play(value);return
-                        self.history.append((self.section,self.page,self.query,dict(self.extra)))
-                        self.load('television',extra={'url':value})
-                    except Exception as error:
-                        xbmcgui.Dialog().ok('TV & Nieuws',str(error) if isinstance(error,television.TelevisionError) else 'De tv-functie is niet beschikbaar. Controleer Retrospect en probeer opnieuw.')
-                    return
                 if row['krispijn_type']=='sport_event':
                     from modules.krispijn_sports import wait_job,play as play_sport
                     from modules.krispijn_sport_sources import resolve,playable_stream
@@ -346,7 +318,7 @@ def launch(params=None):
 
         def settings(self):
             dialog=xbmcgui.Dialog()
-            selection=dialog.select('Instellen',[offline_status(addon),'OpenSubtitles (optioneel)','Uitgebreide instellingen','Over Familie Krispijn','YouTube en trailers','Gratis TV & Nieuws'])
+            selection=dialog.select('Instellen',[offline_status(addon),'OpenSubtitles (optioneel)','Uitgebreide instellingen','Over Familie Krispijn','YouTube en trailers'])
             if selection==0:manage();self.setProperty('account',offline_status(addon))
             elif selection==1:
                 sid='service.subtitles.opensubtitles-com'
@@ -355,9 +327,6 @@ def launch(params=None):
             elif selection==2:addon.openSettings()
             elif selection==3:dialog.ok('Familie Krispijn','Een avond voor ons samen.[CR]Versie '+addon.getAddonInfo('version')+'[CR]TMDb levert de catalogus en scores.[CR]Gebaseerd op POV van kodifitzwell, GPL-3.0. Skin: Arctic Fuse van jurialmunkey, CC BY-NC-SA 4.0.')
 
-            elif selection==5:
-                from modules.krispijn_television import ensure_ready, ADDON
-                if ensure_ready():xbmcaddon.Addon(ADDON).openSettings()
             elif selection==4:
                 from modules.krispijn_trailer_setup import manage
                 try:manage()
