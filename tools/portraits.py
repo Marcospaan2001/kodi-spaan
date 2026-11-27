@@ -37,12 +37,13 @@ def apply_portraits(skin_dir):
     splash.set('name', 'Krispijn_Splash_Extras')
     group = ET.SubElement(splash, 'control', {'type': 'group'})
     ET.SubElement(group, 'visible').text = '!Skin.HasSetting(Krispijn.DisableFaces)'
-    ET.SubElement(group, 'left').text = '574'
-    ET.SubElement(group, 'top').text = '265'
-    for index in range(7):
-        card = ET.SubElement(group, 'control', {'type': 'image'})
-        for tag, value in [('left',str(index*112)),('width','100'),('height','100'),('aspectratio','keep'),('texture', f'special://skin/extras/krispijn/faces/portret-{index+1}.jpg')]:
-            ET.SubElement(card, tag).text = value
+    ET.SubElement(group, 'left').text = '835'
+    ET.SubElement(group, 'top').text = '145'
+    card = ET.SubElement(group, 'control', {'type': 'image'})
+    for tag, value in [('width','250'),('height','250'),('aspectratio','keep')]:
+        ET.SubElement(card, tag).text = value
+    texture = ET.SubElement(card, 'texture', {'fallback':'special://skin/extras/krispijn/faces/portret-1.jpg'})
+    texture.text = '$INFO[Window(Home).Property(Krispijn.SessionPortrait)]'
     label = ET.SubElement(splash, 'control', {'type':'label'})
     for tag, value in [('left','400'),('top','650'),('width','1120'),('height','48'),('font','font_main'),('align','center'),('textcolor','ffb9bdc8'),('label','Een avond voor ons samen')]:
         ET.SubElement(label,tag).text=value

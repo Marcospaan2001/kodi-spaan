@@ -10,222 +10,147 @@
       <top>0</top>
       <width>1920</width>
       <height>1080</height>
-      <texture colordiffuse="ff0b0e15">white.png</texture>
-    </control>
-    <control type="image">
-      <left>0</left>
-      <top>0</top>
-      <width>310</width>
-      <height>1080</height>
-      <texture colordiffuse="ff141821">white.png</texture>
+      <texture colordiffuse="ff111214">white.png</texture>
     </control>
     <control type="label">
-      <left>35</left>
-      <top>45</top>
-      <width>265</width>
+      <left>80</left>
+      <top>43</top>
+      <width>240</width>
       <height>50</height>
       <font>font30</font>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <label>KRISPIJN</label>
     </control>
-    <control type="label">
-      <left>38</left>
-      <top>100</top>
-      <width>260</width>
-      <height>30</height>
-      <font>font12</font>
-      <textcolor>ffffffff</textcolor>
-      <label>ONZE FILMAVOND</label>
-    </control>
     <control type="list" id="50">
-      <left>22</left>
-      <top>170</top>
-      <width>270</width>
-      <height>810</height>
-      <onleft>50</onleft>
-      <onright condition="String.IsEqual(Window.Property(home),true)">62</onright>
-      <onup>80</onup>
-      <ondown>50</ondown>
-      <onright condition="!String.IsEqual(Window.Property(home),true) + !String.IsEqual(Window.Property(sports),true)">60</onright>
-      <itemlayout width="270" height="72">
+      <left>340</left>
+      <top>44</top>
+      <width>900</width>
+      <height>60</height>
+      <itemlayout width="220" height="60">
         <control type="label">
           <left>18</left>
           <top>0</top>
-          <width>245</width>
-          <height>64</height>
+          <width>210</width>
+          <height>50</height>
           <font>font13</font>
-          <textcolor>ffffffff</textcolor>
+          <textcolor>fff1eee8</textcolor>
           <label>$INFO[ListItem.Label]</label>
         </control>
       </itemlayout>
-      <focusedlayout width="270" height="72">
+      <focusedlayout width="220" height="60">
         <control type="image">
           <left>0</left>
-          <top>0</top>
-          <width>265</width>
-          <height>64</height>
-          <texture colordiffuse="ffb52b3c">white.png</texture>
+          <top>52</top>
+          <width>210</width>
+          <height>3</height>
+          <texture colordiffuse="ff9d3943">white.png</texture>
         </control>
         <control type="label">
           <left>18</left>
           <top>0</top>
-          <width>245</width>
-          <height>64</height>
+          <width>210</width>
+          <height>50</height>
           <font>font13</font>
-          <textcolor>ffffffff</textcolor>
+          <textcolor>fff1eee8</textcolor>
           <label>$INFO[ListItem.Label]</label>
         </control>
       </focusedlayout>
-      <onright condition="String.IsEqual(Window.Property(sports),true)">90</onright>
-    </control>
-    <control type="label">
-      <left>370</left>
-      <top>42</top>
-      <width>650</width>
-      <height>50</height>
-      <font>font30</font>
-      <textcolor>ffffffff</textcolor>
-      <label>$INFO[Window.Property(section)]</label>
+      <orientation>horizontal</orientation>
+      <onleft>83</onleft>
+      <onright>80</onright>
+      <onup>80</onup>
+      <ondown condition="String.IsEqual(Window.Property(sports),true)">90</ondown>
+      <ondown condition="!String.IsEqual(Window.Property(sports),true)">51</ondown>
     </control>
     <control type="button" id="81">
-      <left>1080</left>
-      <top>50</top>
-      <width>500</width>
+      <left>1240</left>
+      <top>978</top>
+      <width>600</width>
       <height>35</height>
       <font>font12</font>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <label>$INFO[Window.Property(account)]</label>
-      <visible>!String.IsEqual(Window.Property(sports),true)</visible>
-      <onleft>50</onleft>
-      <onright>80</onright>
-      <onup>50</onup>
-      <ondown>50</ondown>
       <focusedcolor>ff101217</focusedcolor>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff202630">white.png</texturenofocus>
+      <onleft>84</onleft>
+      <onright>50</onright>
+      <onup>50</onup>
+      <ondown>50</ondown>
     </control>
     <control type="button" id="80">
-      <left>1640</left>
-      <top>42</top>
-      <width>200</width>
+      <left>1370</left>
+      <top>48</top>
+      <width>180</width>
       <height>44</height>
       <font>font13</font>
       <label>Zoeken</label>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <focusedcolor>ff101217</focusedcolor>
-      <onleft condition="!String.IsEqual(Window.Property(sports),true)">81</onleft>
-      <onright>50</onright>
-      <onup>50</onup>
-      <ondown condition="!String.IsEqual(Window.Property(home),true)">60</ondown>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
-      <ondown condition="String.IsEqual(Window.Property(home),true)">62</ondown>
-      <onleft condition="String.IsEqual(Window.Property(sports),true)">50</onleft>
+      <onleft>50</onleft>
+      <onright>83</onright>
+      <onup>50</onup>
+      <ondown>50</ondown>
     </control>
     <control type="label">
-      <left>370</left>
-      <top>118</top>
+      <left>100</left>
+      <top>208</top>
       <width>1120</width>
       <height>55</height>
       <font>font30</font>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <label>$INFO[Window.Property(title)]</label>
     </control>
     <control type="label">
-      <left>370</left>
-      <top>174</top>
+      <left>100</left>
+      <top>266</top>
       <width>1080</width>
       <height>30</height>
       <font>font12</font>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <label>$INFO[Window.Property(detail)]</label>
       <visible>!String.IsEqual(Window.Property(welcome),true)</visible>
     </control>
     <control type="textbox">
-      <left>370</left>
-      <top>235</top>
+      <left>100</left>
+      <top>310</top>
       <width>1080</width>
-      <height>170</height>
+      <height>155</height>
       <font>font13</font>
       <textcolor>ffb9bfcc</textcolor>
       <label>$INFO[Window.Property(overview)]</label>
-      <visible>!String.IsEqual(Window.Property(welcome),true)</visible>
+      <visible>!String.IsEqual(Window.Property(welcome),true) + !String.IsEqual(Window.Property(sports),true)</visible>
     </control>
     <control type="image" id="201">
       <left>1530</left>
-      <top>150</top>
+      <top>205</top>
       <width>240</width>
       <height>340</height>
       <aspectratio>keep</aspectratio>
+      <visible>!String.IsEqual(Window.Property(sports),true)</visible>
     </control>
     <control type="image" id="300">
-      <left>370</left>
-      <top>250</top>
-      <width>145</width>
-      <height>145</height>
-      <aspectratio>keep</aspectratio>
-      <visible>String.IsEqual(Window.Property(home),true) + String.IsEqual(Window.Property(welcome),true)</visible>
-    </control>
-    <control type="image" id="301">
-      <left>565</left>
-      <top>250</top>
-      <width>145</width>
-      <height>145</height>
-      <aspectratio>keep</aspectratio>
-      <visible>String.IsEqual(Window.Property(home),true) + String.IsEqual(Window.Property(welcome),true)</visible>
-    </control>
-    <control type="image" id="302">
-      <left>760</left>
-      <top>250</top>
-      <width>145</width>
-      <height>145</height>
-      <aspectratio>keep</aspectratio>
-      <visible>String.IsEqual(Window.Property(home),true) + String.IsEqual(Window.Property(welcome),true)</visible>
-    </control>
-    <control type="image" id="303">
-      <left>955</left>
-      <top>250</top>
-      <width>145</width>
-      <height>145</height>
-      <aspectratio>keep</aspectratio>
-      <visible>String.IsEqual(Window.Property(home),true) + String.IsEqual(Window.Property(welcome),true)</visible>
-    </control>
-    <control type="image" id="304">
-      <left>1150</left>
-      <top>250</top>
-      <width>145</width>
-      <height>145</height>
-      <aspectratio>keep</aspectratio>
-      <visible>String.IsEqual(Window.Property(home),true) + String.IsEqual(Window.Property(welcome),true)</visible>
-    </control>
-    <control type="image" id="305">
-      <left>1345</left>
-      <top>250</top>
-      <width>145</width>
-      <height>145</height>
-      <aspectratio>keep</aspectratio>
-      <visible>String.IsEqual(Window.Property(home),true) + String.IsEqual(Window.Property(welcome),true)</visible>
-    </control>
-    <control type="image" id="306">
-      <left>1540</left>
-      <top>250</top>
-      <width>145</width>
-      <height>145</height>
+      <left>1450</left>
+      <top>205</top>
+      <width>280</width>
+      <height>280</height>
       <aspectratio>keep</aspectratio>
       <visible>String.IsEqual(Window.Property(home),true) + String.IsEqual(Window.Property(welcome),true)</visible>
     </control>
     <control type="button" id="70">
-      <left>370</left>
-      <top>435</top>
+      <left>100</left>
+      <top>480</top>
       <width>300</width>
       <height>44</height>
       <font>font13</font>
       <label>$INFO[Window.Property(action)]</label>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <focusedcolor>ff101217</focusedcolor>
       <onleft>50</onleft>
       <onright>74</onright>
-      <onup>80</onup>
+      <onup>51</onup>
       <ondown condition="!String.IsEqual(Window.Property(home),true)">60</ondown>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
@@ -233,17 +158,17 @@
       <ondown condition="String.IsEqual(Window.Property(home),true)">62</ondown>
     </control>
     <control type="button" id="74">
-      <left>690</left>
-      <top>435</top>
+      <left>420</left>
+      <top>480</top>
       <width>220</width>
       <height>44</height>
       <font>font13</font>
       <label>Trailer bekijken</label>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <focusedcolor>ff101217</focusedcolor>
       <onleft>70</onleft>
       <onright>75</onright>
-      <onup>80</onup>
+      <onup>51</onup>
       <ondown condition="!String.IsEqual(Window.Property(home),true)">60</ondown>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
@@ -251,39 +176,39 @@
       <ondown condition="String.IsEqual(Window.Property(home),true)">62</ondown>
     </control>
     <control type="label">
-      <left>370</left>
-      <top>495</top>
+      <left>100</left>
+      <top>533</top>
       <width>1300</width>
       <height>28</height>
       <font>font12</font>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <label>$INFO[Window.Property(status)]</label>
       <visible>[!String.IsEqual(Window.Property(home),true)] + !String.IsEqual(Window.Property(sports),true)</visible>
     </control>
     <control type="label">
-      <left>370</left>
-      <top>503</top>
+      <left>100</left>
+      <top>533</top>
       <width>650</width>
       <height>30</height>
       <font>font13</font>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <label>$INFO[Window.Property(season_title)]</label>
       <visible>String.IsEqual(Window.Property(home),true)</visible>
     </control>
     <control type="label">
-      <left>990</left>
-      <top>503</top>
+      <left>720</left>
+      <top>533</top>
       <width>790</width>
       <height>30</height>
       <font>font12</font>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <label>$INFO[Window.Property(season_status)]</label>
       <visible>String.IsEqual(Window.Property(home),true)</visible>
     </control>
     <control type="panel" id="60">
-      <left>370</left>
-      <top>535</top>
-      <width>1450</width>
+      <left>100</left>
+      <top>565</top>
+      <width>1720</width>
       <height>355</height>
       <orientation>vertical</orientation>
       <onleft>50</onleft>
@@ -305,7 +230,7 @@
           <width>210</width>
           <height>24</height>
           <font>font12</font>
-          <textcolor>ffffffff</textcolor>
+          <textcolor>fff1eee8</textcolor>
           <label>$INFO[ListItem.Label]</label>
         </control>
         <control type="label">
@@ -314,7 +239,7 @@
           <width>210</width>
           <height>24</height>
           <font>font12</font>
-          <textcolor>ffffffff</textcolor>
+          <textcolor>fff1eee8</textcolor>
           <label>$INFO[ListItem.Property(caption)]</label>
         </control>
         <control type="progress">
@@ -325,7 +250,7 @@
           <info>ListItem.Property(progress)</info>
           <visible>String.IsEqual(ListItem.Property(has_progress),true)</visible>
           <texturebg colordiffuse="ff353942">white.png</texturebg>
-          <midtexture colordiffuse="ffe53935">white.png</midtexture>
+          <midtexture colordiffuse="ff9d3943">white.png</midtexture>
           <lefttexture />
           <righttexture />
           <overlaytexture />
@@ -353,7 +278,7 @@
           <width>210</width>
           <height>24</height>
           <font>font12</font>
-          <textcolor>ffffffff</textcolor>
+          <textcolor>fff1eee8</textcolor>
           <label>$INFO[ListItem.Label]</label>
         </control>
         <control type="label">
@@ -362,7 +287,7 @@
           <width>210</width>
           <height>24</height>
           <font>font12</font>
-          <textcolor>ffffffff</textcolor>
+          <textcolor>fff1eee8</textcolor>
           <label>$INFO[ListItem.Property(caption)]</label>
         </control>
         <control type="progress">
@@ -373,7 +298,7 @@
           <info>ListItem.Property(progress)</info>
           <visible>String.IsEqual(ListItem.Property(has_progress),true)</visible>
           <texturebg colordiffuse="ff353942">white.png</texturebg>
-          <midtexture colordiffuse="ffe53935">white.png</midtexture>
+          <midtexture colordiffuse="ff9d3943">white.png</midtexture>
           <lefttexture />
           <righttexture />
           <overlaytexture />
@@ -381,9 +306,9 @@
       </focusedlayout>
     </control>
     <control type="panel" id="62">
-      <left>370</left>
-      <top>535</top>
-      <width>1450</width>
+      <left>100</left>
+      <top>565</top>
+      <width>1720</width>
       <height>355</height>
       <orientation>horizontal</orientation>
       <onleft>50</onleft>
@@ -405,7 +330,7 @@
           <width>210</width>
           <height>24</height>
           <font>font12</font>
-          <textcolor>ffffffff</textcolor>
+          <textcolor>fff1eee8</textcolor>
           <label>$INFO[ListItem.Label]</label>
         </control>
         <control type="label">
@@ -414,7 +339,7 @@
           <width>210</width>
           <height>24</height>
           <font>font12</font>
-          <textcolor>ffffffff</textcolor>
+          <textcolor>fff1eee8</textcolor>
           <label>$INFO[ListItem.Property(caption)]</label>
         </control>
         <control type="progress">
@@ -425,7 +350,7 @@
           <info>ListItem.Property(progress)</info>
           <visible>String.IsEqual(ListItem.Property(has_progress),true)</visible>
           <texturebg colordiffuse="ff353942">white.png</texturebg>
-          <midtexture colordiffuse="ffe53935">white.png</midtexture>
+          <midtexture colordiffuse="ff9d3943">white.png</midtexture>
           <lefttexture />
           <righttexture />
           <overlaytexture />
@@ -453,7 +378,7 @@
           <width>210</width>
           <height>24</height>
           <font>font12</font>
-          <textcolor>ffffffff</textcolor>
+          <textcolor>fff1eee8</textcolor>
           <label>$INFO[ListItem.Label]</label>
         </control>
         <control type="label">
@@ -462,7 +387,7 @@
           <width>210</width>
           <height>24</height>
           <font>font12</font>
-          <textcolor>ffffffff</textcolor>
+          <textcolor>fff1eee8</textcolor>
           <label>$INFO[ListItem.Property(caption)]</label>
         </control>
         <control type="progress">
@@ -473,7 +398,7 @@
           <info>ListItem.Property(progress)</info>
           <visible>String.IsEqual(ListItem.Property(has_progress),true)</visible>
           <texturebg colordiffuse="ff353942">white.png</texturebg>
-          <midtexture colordiffuse="ffe53935">white.png</midtexture>
+          <midtexture colordiffuse="ff9d3943">white.png</midtexture>
           <lefttexture />
           <righttexture />
           <overlaytexture />
@@ -481,13 +406,13 @@
       </focusedlayout>
     </control>
     <control type="button" id="71">
-      <left>370</left>
+      <left>100</left>
       <top>974</top>
       <width>190</width>
       <height>44</height>
       <font>font13</font>
       <label>Vorige</label>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <focusedcolor>ff101217</focusedcolor>
       <onleft>50</onleft>
       <onright>72</onright>
@@ -500,13 +425,13 @@
       <disabledcolor>ff555b66</disabledcolor>
     </control>
     <control type="button" id="72">
-      <left>580</left>
+      <left>310</left>
       <top>974</top>
       <width>190</width>
       <height>44</height>
       <font>font13</font>
       <label>Volgende</label>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <focusedcolor>ff101217</focusedcolor>
       <onleft>71</onleft>
       <onright>73</onright>
@@ -519,16 +444,16 @@
       <disabledcolor>ff555b66</disabledcolor>
     </control>
     <control type="button" id="73">
-      <left>790</left>
+      <left>520</left>
       <top>974</top>
       <width>190</width>
       <height>44</height>
       <font>font13</font>
       <label>Opnieuw</label>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <focusedcolor>ff101217</focusedcolor>
       <onleft>72</onleft>
-      <onright>80</onright>
+      <onright>84</onright>
       <onup>60</onup>
       <ondown>80</ondown>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
@@ -536,23 +461,23 @@
       <visible>[!String.IsEqual(Window.Property(home),true)] + !String.IsEqual(Window.Property(sports),true)</visible>
     </control>
     <control type="label">
-      <left>1200</left>
-      <top>980</top>
+      <left>100</left>
+      <top>934</top>
       <width>400</width>
       <height>36</height>
       <font>font12</font>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <label>$INFO[Window.Property(page)]</label>
       <visible>[[!String.IsEqual(Window.Property(home),true)] + !String.IsEqual(Window.Property(sports),true)]</visible>
     </control>
     <control type="button" id="82">
-      <left>1570</left>
+      <left>1300</left>
       <top>974</top>
       <width>210</width>
       <height>44</height>
       <font>font13</font>
       <label>Opnieuw</label>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <focusedcolor>ff101217</focusedcolor>
       <onleft>50</onleft>
       <onright>80</onright>
@@ -563,110 +488,68 @@
       <visible>String.IsEqual(Window.Property(home),true)</visible>
     </control>
     <control type="button" id="75">
-      <left>930</left>
-      <top>435</top>
+      <left>660</left>
+      <top>480</top>
       <width>260</width>
       <height>44</height>
       <font>font13</font>
       <label>Hele beschrijving</label>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <focusedcolor>ff101217</focusedcolor>
       <onleft>74</onleft>
       <onright>80</onright>
-      <onup>80</onup>
+      <onup>51</onup>
       <ondown condition="!String.IsEqual(Window.Property(home),true)">60</ondown>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
       <visible>[[!String.IsEqual(Window.Property(welcome),true) + !String.IsEmpty(Window.Property(action))] + !String.IsEqual(Window.Property(sports),true)]</visible>
       <ondown condition="String.IsEqual(Window.Property(home),true)">62</ondown>
     </control>
-    <control type="button" id="90">
-      <left>370</left>
+    <control type="list" id="90">
+      <left>100</left>
       <top>420</top>
-      <width>460</width>
-      <height>110</height>
-      <label>F1</label>
-      <font>font13</font>
-      <textcolor>ffffffff</textcolor>
-      <focusedcolor>ffffffff</focusedcolor>
-      <textoffsetx>175</textoffsetx>
-      <align>left</align>
+      <width>1720</width>
+      <height>80</height>
+      <itemlayout width="300" height="70">
+        <control type="label">
+          <left>18</left>
+          <top>0</top>
+          <width>290</width>
+          <height>50</height>
+          <font>font13</font>
+          <textcolor>fff1eee8</textcolor>
+          <label>$INFO[ListItem.Label]</label>
+        </control>
+      </itemlayout>
+      <focusedlayout width="300" height="70">
+        <control type="image">
+          <left>0</left>
+          <top>52</top>
+          <width>290</width>
+          <height>3</height>
+          <texture colordiffuse="ff9d3943">white.png</texture>
+        </control>
+        <control type="label">
+          <left>18</left>
+          <top>0</top>
+          <width>290</width>
+          <height>50</height>
+          <font>font13</font>
+          <textcolor>fff1eee8</textcolor>
+          <label>$INFO[ListItem.Label]</label>
+        </control>
+      </focusedlayout>
+      <orientation>horizontal</orientation>
+      <visible>String.IsEqual(Window.Property(sports),true)</visible>
       <onleft>50</onleft>
-      <onright>91</onright>
-      <onup>80</onup>
-      <visible>String.IsEqual(Window.Property(sports),true)</visible>
-      <ondown condition="String.IsEqual(Window.Property(sport_items),true)">63</ondown>
-      <ondown condition="!String.IsEqual(Window.Property(sport_items),true)">93</ondown>
-      <texturefocus colordiffuse="ffffffff">special://home/addons/plugin.video.krispijn/resources/media/sports/f1.png</texturefocus>
-      <texturenofocus colordiffuse="ffb0b0b0">special://home/addons/plugin.video.krispijn/resources/media/sports/f1.png</texturenofocus>
-    </control>
-    <control type="image">
-      <left>370</left>
-      <top>530</top>
-      <width>460</width>
-      <height>5</height>
-      <texture colordiffuse="ffe53935">white.png</texture>
-      <visible>String.IsEqual(Window.Property(sports),true) + String.IsEqual(Window.Property(sport_choice),Formule 1)</visible>
-    </control>
-    <control type="button" id="91">
-      <left>850</left>
-      <top>420</top>
-      <width>460</width>
-      <height>110</height>
-      <label>Voetbal</label>
-      <font>font13</font>
-      <textcolor>ffffffff</textcolor>
-      <focusedcolor>ffffffff</focusedcolor>
-      <textoffsetx>175</textoffsetx>
-      <align>left</align>
-      <onleft>90</onleft>
-      <onright>92</onright>
-      <onup>80</onup>
-      <visible>String.IsEqual(Window.Property(sports),true)</visible>
-      <ondown condition="String.IsEqual(Window.Property(sport_items),true)">63</ondown>
-      <ondown condition="!String.IsEqual(Window.Property(sport_items),true)">93</ondown>
-      <texturefocus colordiffuse="ffffffff">special://home/addons/plugin.video.krispijn/resources/media/sports/voetbal.png</texturefocus>
-      <texturenofocus colordiffuse="ffb0b0b0">special://home/addons/plugin.video.krispijn/resources/media/sports/voetbal.png</texturenofocus>
-    </control>
-    <control type="image">
-      <left>850</left>
-      <top>530</top>
-      <width>460</width>
-      <height>5</height>
-      <texture colordiffuse="ffe53935">white.png</texture>
-      <visible>String.IsEqual(Window.Property(sports),true) + String.IsEqual(Window.Property(sport_choice),Voetbal)</visible>
-    </control>
-    <control type="button" id="92">
-      <left>1330</left>
-      <top>420</top>
-      <width>460</width>
-      <height>110</height>
-      <label>Darts</label>
-      <font>font13</font>
-      <textcolor>ffffffff</textcolor>
-      <focusedcolor>ffffffff</focusedcolor>
-      <textoffsetx>175</textoffsetx>
-      <align>left</align>
-      <onleft>91</onleft>
       <onright>80</onright>
-      <onup>80</onup>
-      <visible>String.IsEqual(Window.Property(sports),true)</visible>
+      <onup>95</onup>
       <ondown condition="String.IsEqual(Window.Property(sport_items),true)">63</ondown>
       <ondown condition="!String.IsEqual(Window.Property(sport_items),true)">93</ondown>
-      <texturefocus colordiffuse="ffffffff">special://home/addons/plugin.video.krispijn/resources/media/sports/darts.png</texturefocus>
-      <texturenofocus colordiffuse="ffb0b0b0">special://home/addons/plugin.video.krispijn/resources/media/sports/darts.png</texturenofocus>
-    </control>
-    <control type="image">
-      <left>1330</left>
-      <top>530</top>
-      <width>460</width>
-      <height>5</height>
-      <texture colordiffuse="ffe53935">white.png</texture>
-      <visible>String.IsEqual(Window.Property(sports),true) + String.IsEqual(Window.Property(sport_choice),Darts)</visible>
     </control>
     <control type="label">
-      <left>370</left>
-      <top>547</top>
+      <left>100</left>
+      <top>533</top>
       <width>1420</width>
       <height>30</height>
       <font>font12</font>
@@ -675,7 +558,7 @@
       <visible>String.IsEqual(Window.Property(sports),true)</visible>
     </control>
     <control type="panel" id="63">
-      <left>370</left>
+      <left>100</left>
       <top>590</top>
       <width>1440</width>
       <height>350</height>
@@ -698,7 +581,7 @@
           <height>72</height>
           <font>font12</font>
           <label>$INFO[ListItem.Label]</label>
-          <textcolor>ffffffff</textcolor>
+          <textcolor>fff1eee8</textcolor>
         </control>
         <control type="label">
           <left>18</left>
@@ -725,7 +608,7 @@
           <top>0</top>
           <width>460</width>
           <height>160</height>
-          <texture colordiffuse="ff92303d">white.png</texture>
+          <texture colordiffuse="ff9d3943">white.png</texture>
         </control>
         <control type="textbox">
           <left>18</left>
@@ -734,7 +617,7 @@
           <height>72</height>
           <font>font12</font>
           <label>$INFO[ListItem.Label]</label>
-          <textcolor>ffffffff</textcolor>
+          <textcolor>fff1eee8</textcolor>
         </control>
         <control type="label">
           <left>18</left>
@@ -755,19 +638,16 @@
           <textcolor>ffaeb8c9</textcolor>
         </control>
       </focusedlayout>
-      <onup condition="String.IsEqual(Window.Property(sport_choice),Formule 1)">90</onup>
-      <onup condition="String.IsEqual(Window.Property(sport_choice),Voetbal)">91</onup>
-      <onup condition="String.IsEqual(Window.Property(sport_choice),Darts)">92</onup>
-      <onup condition="String.IsEmpty(Window.Property(sport_choice))">90</onup>
+      <onup>90</onup>
     </control>
     <control type="button" id="93">
-      <left>370</left>
+      <left>100</left>
       <top>974</top>
       <width>240</width>
       <height>44</height>
       <font>font13</font>
       <label>Vernieuwen</label>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <focusedcolor>ff101217</focusedcolor>
       <onleft>50</onleft>
       <onright>94</onright>
@@ -775,32 +655,173 @@
       <visible>String.IsEqual(Window.Property(sports),true)</visible>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
-      <onup condition="String.IsEqual(Window.Property(sport_items),true)">63</onup>
-      <onup condition="String.IsEqual(Window.Property(sport_choice),Formule 1) + !String.IsEqual(Window.Property(sport_items),true)">90</onup>
-      <onup condition="String.IsEqual(Window.Property(sport_choice),Voetbal) + !String.IsEqual(Window.Property(sport_items),true)">91</onup>
-      <onup condition="String.IsEqual(Window.Property(sport_choice),Darts) + !String.IsEqual(Window.Property(sport_items),true)">92</onup>
-      <onup condition="String.IsEmpty(Window.Property(sport_choice))">90</onup>
+      <onup>90</onup>
     </control>
     <control type="button" id="94">
-      <left>630</left>
+      <left>360</left>
       <top>974</top>
       <width>260</width>
       <height>44</height>
       <font>font13</font>
       <label>Eigen streams</label>
-      <textcolor>ffffffff</textcolor>
+      <textcolor>fff1eee8</textcolor>
       <focusedcolor>ff101217</focusedcolor>
       <onleft>93</onleft>
-      <onright>80</onright>
+      <onright>84</onright>
       <ondown>80</ondown>
       <visible>String.IsEqual(Window.Property(sports),true)</visible>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
-      <onup condition="String.IsEqual(Window.Property(sport_items),true)">63</onup>
-      <onup condition="String.IsEqual(Window.Property(sport_choice),Formule 1) + !String.IsEqual(Window.Property(sport_items),true)">90</onup>
-      <onup condition="String.IsEqual(Window.Property(sport_choice),Voetbal) + !String.IsEqual(Window.Property(sport_items),true)">91</onup>
-      <onup condition="String.IsEqual(Window.Property(sport_choice),Darts) + !String.IsEqual(Window.Property(sport_items),true)">92</onup>
-      <onup condition="String.IsEmpty(Window.Property(sport_choice))">90</onup>
+      <onup>90</onup>
+    </control>
+    <control type="list" id="51">
+      <left>100</left>
+      <top>127</top>
+      <width>1200</width>
+      <height>55</height>
+      <itemlayout width="290" height="60">
+        <control type="label">
+          <left>18</left>
+          <top>0</top>
+          <width>280</width>
+          <height>50</height>
+          <font>font13</font>
+          <textcolor>fff1eee8</textcolor>
+          <label>$INFO[ListItem.Label]</label>
+        </control>
+      </itemlayout>
+      <focusedlayout width="290" height="60">
+        <control type="image">
+          <left>0</left>
+          <top>52</top>
+          <width>280</width>
+          <height>3</height>
+          <texture colordiffuse="ff9d3943">white.png</texture>
+        </control>
+        <control type="label">
+          <left>18</left>
+          <top>0</top>
+          <width>280</width>
+          <height>50</height>
+          <font>font13</font>
+          <textcolor>fff1eee8</textcolor>
+          <label>$INFO[ListItem.Label]</label>
+        </control>
+      </focusedlayout>
+      <orientation>horizontal</orientation>
+      <visible>!String.IsEqual(Window.Property(sports),true)</visible>
+      <onleft>50</onleft>
+      <onright>80</onright>
+      <onup>50</onup>
+      <ondown condition="String.IsEqual(Window.Property(home),true)">62</ondown>
+      <ondown condition="!String.IsEqual(Window.Property(home),true)">60</ondown>
+    </control>
+    <control type="button" id="83">
+      <left>1580</left>
+      <top>48</top>
+      <width>260</width>
+      <height>48</height>
+      <font>font13</font>
+      <label>Instellen</label>
+      <textcolor>fff1eee8</textcolor>
+      <focusedcolor>ff111214</focusedcolor>
+      <texturefocus colordiffuse="fff1eee8">white.png</texturefocus>
+      <texturenofocus colordiffuse="ff242529">white.png</texturenofocus>
+      <onleft>80</onleft>
+      <onright>50</onright>
+      <onup>50</onup>
+      <ondown>81</ondown>
+    </control>
+    <control type="button" id="84">
+      <left>1000</left>
+      <top>978</top>
+      <width>220</width>
+      <height>48</height>
+      <font>font13</font>
+      <label>Stop video</label>
+      <textcolor>fff1eee8</textcolor>
+      <focusedcolor>ff111214</focusedcolor>
+      <texturefocus colordiffuse="fff1eee8">white.png</texturefocus>
+      <texturenofocus colordiffuse="ff242529">white.png</texturenofocus>
+      <onleft>73</onleft>
+      <onright>81</onright>
+      <onup>50</onup>
+      <ondown>50</ondown>
+    </control>
+    <control type="button" id="95">
+      <left>100</left>
+      <top>130</top>
+      <width>300</width>
+      <height>48</height>
+      <font>font13</font>
+      <label>Nederlands</label>
+      <textcolor>fff1eee8</textcolor>
+      <focusedcolor>ff111214</focusedcolor>
+      <texturefocus colordiffuse="fff1eee8">white.png</texturefocus>
+      <texturenofocus colordiffuse="ff242529">white.png</texturenofocus>
+      <visible>String.IsEqual(Window.Property(sports),true)</visible>
+      <onleft>50</onleft>
+      <onright>96</onright>
+      <onup>50</onup>
+      <ondown>90</ondown>
+    </control>
+    <control type="image">
+      <left>100</left>
+      <top>181</top>
+      <width>300</width>
+      <height>3</height>
+      <texture colordiffuse="ff9d3943">white.png</texture>
+      <visible>String.IsEqual(Window.Property(sports),true) + String.IsEqual(Window.Property(sport_language),nl)</visible>
+    </control>
+    <control type="button" id="96">
+      <left>420</left>
+      <top>130</top>
+      <width>300</width>
+      <height>48</height>
+      <font>font13</font>
+      <label>Engels</label>
+      <textcolor>fff1eee8</textcolor>
+      <focusedcolor>ff111214</focusedcolor>
+      <texturefocus colordiffuse="fff1eee8">white.png</texturefocus>
+      <texturenofocus colordiffuse="ff242529">white.png</texturenofocus>
+      <visible>String.IsEqual(Window.Property(sports),true)</visible>
+      <onleft>95</onleft>
+      <onright>97</onright>
+      <onup>50</onup>
+      <ondown>90</ondown>
+    </control>
+    <control type="image">
+      <left>420</left>
+      <top>181</top>
+      <width>300</width>
+      <height>3</height>
+      <texture colordiffuse="ff9d3943">white.png</texture>
+      <visible>String.IsEqual(Window.Property(sports),true) + String.IsEqual(Window.Property(sport_language),en)</visible>
+    </control>
+    <control type="button" id="97">
+      <left>740</left>
+      <top>130</top>
+      <width>300</width>
+      <height>48</height>
+      <font>font13</font>
+      <label>Overige streams</label>
+      <textcolor>fff1eee8</textcolor>
+      <focusedcolor>ff111214</focusedcolor>
+      <texturefocus colordiffuse="fff1eee8">white.png</texturefocus>
+      <texturenofocus colordiffuse="ff242529">white.png</texturenofocus>
+      <visible>String.IsEqual(Window.Property(sports),true)</visible>
+      <onleft>96</onleft>
+      <onright>80</onright>
+      <onup>50</onup>
+      <ondown>90</ondown>
+    </control>
+    <control type="image">
+      <left>740</left>
+      <top>181</top>
+      <width>300</width>
+      <height>3</height>
+      <texture colordiffuse="ff9d3943">white.png</texture>
+      <visible>String.IsEqual(Window.Property(sports),true) + String.IsEqual(Window.Property(sport_language),other)</visible>
     </control>
   </controls>
 </window>

@@ -27,3 +27,14 @@ for name in ('f1', 'voetbal', 'darts'):
         d.line((130,120,199,57),fill='#e53935',width=7)
         d.polygon(((199,57),(184,57),(199,73)),fill='#e53935')
     im.save(root / (name+'.png'), optimize=True)
+
+# Rustige eigen tegels voor de aanvullende sporten.
+from PIL import ImageFont
+font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 44)
+for name, label, mark in [('boxing','BOKSEN','01'),('mma','MMA / UFC','02'),('cycling','WIELRENNEN','03'),('tennis','TENNIS','04'),('skating','SCHAATSEN','05')]:
+    im = Image.new('RGB', (920,220), '#17181b')
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((25,25,195,195), radius=85, outline='#9d3943', width=4)
+    d.text((65,78), mark, font=font, fill='#f1eee8')
+    d.text((245,78), label, font=font, fill='#f1eee8')
+    im.save(root / (name+'.png'), optimize=True)

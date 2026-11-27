@@ -15,6 +15,7 @@ def patch_fast(p):
     original = path.read_bytes().decode('utf-8')
     data = json.loads(original)
     actions = data['actions'][0][0]['value']
+    actions.insert(0, {'rules': ['!Skin.HasSetting(Krispijn.HomeV3)'], 'value': ['Skin.SetBool(Krispijn.HubAsHome)', 'Skin.SetBool(Krispijn.HomeV3)']})
     previous = [i for i, value in enumerate(actions)
                 if isinstance(value, dict) and value.get('rules') == ['!Skin.HasSetting(Krispijn.PerformanceV1)']]
     if len(previous) != 1:

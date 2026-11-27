@@ -167,3 +167,16 @@ Er is een geïsoleerde Linux Kodi 21.2 gebruikt om de nieuwe interface werkelijk
 openen, posters en scores te bekijken en de melding bij ontbrekende koppeling te
 controleren. Op verzoek van Marco zijn verdere tests gestopt. Real-Debrid-afspelen,
 annuleren, hervatten en Shield-prestaties zijn voor deze release niet live bevestigd.
+
+## Actuele gebruikerskeuzes, release 1.3.0
+
+Rustige luxe met horizontale hoofdnavigatie: Filmavond, Films, Series en Sport.
+Trending, Bioscoop, Genres en filters en Verder kijken staan in een tweede rij.
+TV & Nieuws is op verzoek volledig verwijderd. Filmavond bevat alleen seizoensfilms.
+Posterformaten blijven gelijk. Per Kodi-sessie wordt één lokaal familieportret
+gekozen; geen diavoorstelling of portretten over de laadindicator.
+
+Sport heeft acht categorieën en de taaltabs Nederlands, Engels en Overige streams.
+Taal komt uitsluitend uit expliciete bronmetadata; onbekend hoort bij Overige.
+De standaard is Nederlands. Geen automatische accountcontrole of metadata voor
+alle sporten bij opstarten. De bestaande Real-Debrid-reparatie blijft behouden.

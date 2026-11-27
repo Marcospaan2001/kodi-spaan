@@ -296,3 +296,29 @@ Op verzoek is de volledige tab TV & Nieuws verwijderd, inclusief NPO, NOS,
 regionale omroepen en de installatieknop voor Retrospect. Sport blijft beschikbaar.
 Een al geïnstalleerde Retrospect-add-on blijft op het apparaat staan en kan
 via Mijn add-ons worden verwijderd als je die nergens anders gebruikt.
+
+## Rustige luxe, video 1.3.0 en Kodi 21-skin 1.1.2
+
+Werk beide add-ons bij en herstart Kodi. Filmavond opent direct met seizoensfilms.
+Het hoofdmenu staat bovenaan: Filmavond, Films, Series en Sport. Trending, Bioscoop,
+Genres en filters en Verder kijken staan in de tweede menurij. Zoeken en Instellen
+staan rechtsboven. Stop video blijft onderaan bereikbaar. De posterformaten blijven gelijk.
+
+Per Kodi-sessie verschijnt één familieportret; de volgende start kiest het volgende.
+Er is geen diavoorstelling of extra netwerkaanvraag voor de portretten. De Kodi 22-skin
+blijft ongewijzigd. De instelling om Filmavond als startscherm te gebruiken wordt
+eenmalig ingeschakeld; latere eigen keuzes blijven behouden.
+
+Sport biedt Voetbal, Formule 1, Darts, Boksen / kickboksen, MMA / UFC, Wielrennen,
+Tennis en Schaatsen. Nederlands is de standaardtab; Engels en Overige streams
+hebben aparte knoppen. Alleen expliciete taalmetadata bepaalt de tab. Ontbrekende
+taalinformatie staat bij Overige, ook bij een Nederlandse wedstrijd. Er is geen
+garantie dat Nederlandse streams beschikbaar zijn. De aantallen staan in het overzicht.
+
+Taalmetadata wordt alleen bij de gekozen sport opgehaald en twee minuten bewaard.
+Per overzicht worden maximaal twaalf evenementen nader onderzocht, met vier
+aanvragen tegelijk en drie seconden timeout. Overige evenementen blijven bij
+Overige zichtbaar. Uitzendingen worden niet zonder controle als live aangemerkt.
+
+Controleer op de Shield de menubediening, stoppen van video, één portret per start,
+het onthouden van een gekozen sporttaal en afspelen van een bron in die taal.
