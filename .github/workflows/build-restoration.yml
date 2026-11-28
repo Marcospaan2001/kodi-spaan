@@ -20,6 +20,15 @@ jobs:
           python tools/build.py
           python -m unittest discover -s tests
           python tools/check_deps.py
+      - name: Run Kodi 21.2 in isolated test profile
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work debian:trixie bash -c 'apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends kodi xvfb xauth dbus-x11 libgl1-mesa-dri python3 && python3 tests/kodi_live_probe.py'
+      - name: Keep runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kodi-runtime-results
+          path: kodi-live-results/
       - name: Save verified packages
         run: |
           git config user.name Marcospaan2001
