@@ -2,7 +2,7 @@
 
 ## Op de Shield
 
-- [ ] Werk repository 1.0.23, video 1.3.2 en skin Kodi 21 1.1.3 bij; herstart Kodi.
+- [ ] Werk repository 1.0.23, video 1.3.3 en skin Kodi 21 1.1.3 bij; herstart Kodi.
 - [ ] Open Krispijn Video: de eigen interface verschijnt direct.
 - [ ] Wissel snel tussen Trending, Actie en Sciencefiction. Een laat antwoord mag nooit de nieuwere keuze vervangen.
 - [ ] Open dezelfde categorie opnieuw. Eerder geladen titels komen uit de cache.

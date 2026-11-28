@@ -1,3 +1,4 @@
+import ast
 import importlib.util
 import io
 import json
@@ -45,6 +46,25 @@ class Accounts(unittest.TestCase):
                           dict(client_id='client', client_secret='secret'),
                           dict(access_token='token', refresh_token='refresh'),
                           dict(username='test', type='premium', premium=86400)]
+
+    def test_side_menu_opens_real_debrid_dialog_before_network_request(self):
+        source = ast.parse((ROOT / 'video-mod/experience.py').read_text())
+        cinema = next(node for node in ast.walk(source)
+                      if isinstance(node, ast.ClassDef) and node.name == 'Cinema')
+        methods = [node for node in cinema.body if node.name in ('onClick', 'settings')]
+        namespace = dict(xbmcgui=self.modules['xbmcgui'], addon=self.addon,
+                         NAV=[('settings', 'Instellen')], offline_status=accounts.offline_status,
+                         manage_accounts=accounts.manage)
+        exec(compile(ast.Module(body=methods, type_ignores=[]), 'Cinema', 'exec'), namespace)
+        window = Mock()
+        window.getControl.return_value.getSelectedPosition.return_value = 0
+        window.settings = lambda: namespace['settings'](window)
+        self.dialog.select.side_effect = [0, -1]
+        with patch.object(accounts, 'request') as request:
+            namespace['onClick'](window, 50)
+        self.assertEqual([args.args[0] for args in self.dialog.select.call_args_list],
+                         ['Instellen', 'Real-Debrid koppelen'])
+        request.assert_not_called()
 
     def clock(self):
         value = [0]

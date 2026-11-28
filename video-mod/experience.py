@@ -22,7 +22,7 @@ def route(row):
 def launch(params=None):
     import xbmc,xbmcgui,xbmcaddon,xbmcvfs
     from modules.krispijn_catalogue import from_kodi, CatalogueError, seasonal_selection
-    from modules.krispijn_accounts import offline_status,manage
+    from modules.krispijn_accounts import offline_status, manage as manage_accounts
     from modules.krispijn_playback_setup import migrate
     addon=xbmcaddon.Addon('plugin.video.krispijn')
     marker=xbmcgui.Window(10000)
@@ -237,7 +237,7 @@ def launch(params=None):
                 from modules.krispijn_sports import open_sports
                 open_sports(custom_only=True);return
             if control==81:
-                manage();self.setProperty('account',offline_status(addon));return
+                manage_accounts();self.setProperty('account',offline_status(addon));return
             if control==80:
                 query=xbmcgui.Dialog().input('Zoek films en series',defaultt=self.query).strip()
                 if len(query)>=2:self.history=[];self.load('search',query=query);self.setFocusId(60)
@@ -340,7 +340,7 @@ def launch(params=None):
         def settings(self):
             dialog=xbmcgui.Dialog()
             selection=dialog.select('Instellen',[offline_status(addon),'OpenSubtitles (optioneel)','Uitgebreide instellingen','Over Familie Krispijn','YouTube en trailers'])
-            if selection==0:manage();self.setProperty('account',offline_status(addon))
+            if selection==0:manage_accounts();self.setProperty('account',offline_status(addon))
             elif selection==1:
                 sid='service.subtitles.opensubtitles-com'
                 if xbmc.getCondVisibility('System.HasAddon('+sid+')'):xbmcaddon.Addon(sid).openSettings()
@@ -349,8 +349,8 @@ def launch(params=None):
             elif selection==3:dialog.ok('Familie Krispijn','Een avond voor ons samen.[CR]Versie '+addon.getAddonInfo('version')+'[CR]TMDb levert de catalogus en scores.[CR]Gebaseerd op POV van kodifitzwell, GPL-3.0. Skin: Arctic Fuse van jurialmunkey, CC BY-NC-SA 4.0.')
 
             elif selection==4:
-                from modules.krispijn_trailer_setup import manage
-                try:manage()
+                from modules.krispijn_trailer_setup import manage as manage_trailers
+                try:manage_trailers()
                 except (OSError,ValueError,RuntimeError,AttributeError):dialog.ok('YouTube','Deze instellingen konden niet worden aangepast. Open de YouTube-add-oninstellingen.')
 
         def close(self):
