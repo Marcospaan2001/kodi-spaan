@@ -1,8 +1,8 @@
-# Testen van Krispijn Video 1.1.0
+# Testen van Krispijn Video
 
 ## Op de Shield
 
-- [ ] Werk repository 1.0.7, video 1.1.0 en skin Kodi 21 1.1.0 bij; herstart Kodi.
+- [ ] Werk repository 1.0.23, video 1.3.2 en skin Kodi 21 1.1.3 bij; herstart Kodi.
 - [ ] Open Krispijn Video: de eigen interface verschijnt direct.
 - [ ] Wissel snel tussen Trending, Actie en Sciencefiction. Een laat antwoord mag nooit de nieuwere keuze vervangen.
 - [ ] Open dezelfde categorie opnieuw. Eerder geladen titels komen uit de cache.
@@ -126,3 +126,29 @@ Zonder beeld op de Shield is een kodi.log van één trailerpoging nodig om de
 YouTube-resolver, InputStream en Android-weergave afzonderlijk te onderzoeken.
 De koppelcodeaanvraag is ook vanuit deze omgeving geweigerd. De oorzaak daarvan
 is met alleen deze HTTP 403 niet vastgesteld.
+
+
+## Gebruiksgemak en snelheid 1.3.2
+
+54 automatische controles slagen. De aanvullende controles dekken geannuleerde
+catalogusaanvragen, een nieuw overzicht terwijl een eerdere aanvraag nog loopt,
+ongeldige cachegegevens, een verkeerde klok, onvoldoende schrijfruimte voor de
+cataloguscache, alternatieve sportkanalen, annuleren bij een gelijktijdig antwoord,
+gedeelde sportcache, handmatig vernieuwen en verlopen bewaarde bronvermeldingen.
+
+Een live broncontrole vond 44 voetbalvermeldingen, 3 voor Formule 1 en 1 voor darts.
+Het eerste ophalen duurde hier 4,41 seconden. De drie sporten vervolgens opnieuw
+opvragen vanuit de gedeelde cache duurde samen minder dan een milliseconde.
+Dit meet de bronfunctie in deze omgeving. Het meet geen Kodi-schermopbouw of
+Shield-snelheid en bevestigt geen afspeelbeeld van deze vermeldingen.
+
+De verdere inrichting van een Kodi-runtimeomgeving is op verzoek beëindigd.
+Er wordt geen geslaagde runtime- of Shield-test geclaimd voor deze update.
+
+- [ ] Ga terug uit een serie en controleer of de posterselectie behouden is.
+- [ ] Wissel snel van categorie terwijl een eerdere categorie nog ophaalt.
+- [ ] Wissel tussen de drie sporten en ga weg uit Sport en weer terug.
+- [ ] Vernieuw het sportoverzicht handmatig.
+- [ ] Annuleer het starten van een sportstream en controleer dat niets later begint.
+- [ ] Controleer tijdens een echt evenement of een alternatief kanaal afspeelt.
+- [ ] Controleer Real-Debrid en trailers op de Shield volgens de vorige checklist.

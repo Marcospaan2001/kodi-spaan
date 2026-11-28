@@ -4,9 +4,9 @@
 
 1. Controleer Kodi 21.2 onder Instellingen > Systeeminfo.
 2. Voeg in Bestandsbeheer de bron `https://marcospaan2001.github.io/kodi-spaan/` toe met de naam `spaan`.
-3. Kies Add-ons > Installeren vanuit zip-bestand > spaan > `repository.spaan-1.0.8.zip`.
-4. Installeer vanuit Spaan Repository de video-add-on **Krispijn Video 1.1.1**.
-5. Installeer voor de rest van Kodi **Familie Krispijn (Kodi 21) 1.1.1** onder Uiterlijk > Skin.
+3. Kies Add-ons > Installeren vanuit zip-bestand > spaan > `repository.spaan-1.0.23.zip`.
+4. Installeer vanuit Spaan Repository de video-add-on **Krispijn Video 1.3.2**.
+5. Installeer voor de rest van Kodi **Familie Krispijn (Kodi 21) 1.1.3** onder Uiterlijk > Skin.
 6. Open Krispijn Video. De eigen interface opent direct, ook wanneer je een andere Kodi-skin gebruikt.
 7. Open Instellen > Real-Debrid en koppel je account. De add-on controleert het account en toont de uitslag. Een opgeslagen koppeling en een gecontroleerd actief abonnement zijn verschillende statussen.
 
@@ -323,3 +323,36 @@ De kleine speler, pauzeknop en sluitknop blijven beschikbaar.
 De codeaanvraag gaf tijdens de controle nog HTTP 403 met wrong_parameter.
 De alternatieve sleutelmethode is automatisch getest met gesimuleerde antwoorden.
 Een echte accountkoppeling en YouTube-beeld op de Shield zijn nog niet bevestigd.
+
+
+## Gebruiksgemak en snelheid, Krispijn Video 1.3.2
+
+De bestaande indeling en afbeeldingen zijn behouden. De hub onthoudt tijdens
+gebruik je posterselectie per overzicht en pagina. Teruggaan vanuit een serie
+brengt je daardoor naar dezelfde poster. Sport onthoudt de laatst gekozen sport
+zolang de hub open is. Vernieuwen blijft handmatig beschikbaar.
+
+Een verouderde catalogusaanvraag houdt de afhandeling van een nieuw gekozen
+overzicht niet meer onnodig vast. Er zijn maximaal twee catalogusaanvragen tegelijk.
+De diskcache blijft vijftien minuten geldig. Bij tijdelijk geen verbinding mogen
+resultaten van maximaal zeven dagen oud worden getoond met een zichtbare melding.
+Herhaalde focusgebeurtenissen laden dezelfde detailposter niet opnieuw.
+De tijdelijke verzameling filmmetadata wordt ook tijdens gebruik begrensd.
+
+Sport deelt de twee bronaanvragen tussen Formule 1, Voetbal en Darts. Een geslaagd
+overzicht wordt twee minuten bewaard. Bij bronproblemen wordt na twintig seconden
+opnieuw geprobeerd. Uitgevallen bronnen mogen hun laatst geslaagde vermeldingen
+maximaal vijftien minuten blijven tonen, met de melding dat deze bewaard zijn.
+Hun oorspronkelijke ouderdom blijft daarbij behouden.
+
+Bij het starten van een uitzending worden maximaal drie aangeboden kanalen
+geprobeerd. Als het eerste kanaal offline is, kan het volgende worden gebruikt.
+Ophalen en controleren gebruiken samen een tijdsbudget van vijftien seconden,
+met afzonderlijke korte netwerktimeouts. Annuleren voorkomt afspelen, ook wanneer
+een antwoord precies tegelijk binnenkomt. Er worden geen sportstreams gecontroleerd
+zolang je alleen door de overzichten bladert.
+
+Real-Debrid behoudt beide koppelmethoden uit 1.3.1. De melding bij een geweigerde
+codeaanvraag en de persoonlijke API-sleutel blijven beschikbaar. De trailer gebruikt
+het aangepaste videovenster met zichtbare voortgang en foutmeldingen.
+Een persoonlijke accountkoppeling en de weergave op de Shield zijn nog niet bevestigd.

@@ -5,15 +5,16 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
 
-def wait_job(title, function, heading='Krispijn Sport', error_types=()):
+def wait_job(title, function, heading='Krispijn Sport', error_types=(), cancellable=False):
     import xbmc, xbmcgui
     progress = xbmcgui.DialogProgress()
     progress.create(heading, title)
     finished = threading.Event()
+    cancelled = threading.Event()
     result = {}
     def run():
         try:
-            result['value'] = function()
+            result['value'] = function(cancelled.is_set) if cancellable else function()
         except Exception as error:
             result['error'] = error
         finally:
@@ -24,6 +25,8 @@ def wait_job(title, function, heading='Krispijn Sport', error_types=()):
         while not finished.wait(0.1):
             if progress.iscanceled() or monitor.abortRequested():
                 return None
+        if progress.iscanceled() or monitor.abortRequested():
+            return None
         if 'error' in result:
             from modules.krispijn_sport_sources import SportError
             error = result['error']
@@ -33,6 +36,7 @@ def wait_job(title, function, heading='Krispijn Sport', error_types=()):
             return None
         return result.get('value')
     finally:
+        cancelled.set()
         progress.close()
 
 
@@ -54,7 +58,7 @@ def play(name, stream):
 
 def open_sports(close_hub=None, custom_only=False):
     import xbmcaddon, xbmcgui, xbmcvfs
-    from modules.krispijn_sport_sources import SPORTS, events, resolve, playable_stream
+    from modules.krispijn_sport_sources import SPORTS, events, find_stream
     dialog = xbmcgui.Dialog()
     addon = xbmcaddon.Addon('plugin.video.krispijn')
     profile = Path(xbmcvfs.translatePath(addon.getAddonInfo('profile')))
@@ -82,7 +86,7 @@ def open_sports(close_hub=None, custom_only=False):
             if custom_only:
                 selected += 2
             if selected in (0, 1):
-                result = wait_job('Uitzendingen ophalen…', lambda: events(sport, profile, refresh=selected == 1))
+                result = wait_job('Uitzendingen ophalen…', lambda cancel: events(sport, profile, refresh=selected == 1, cancelled=cancel), cancellable=True)
                 if result is None:
                     continue
                 rows, errors = result
@@ -96,7 +100,7 @@ def open_sports(close_hub=None, custom_only=False):
                     if index < 0:
                         break
                     row = rows[index]
-                    stream = wait_job('Beschikbare stream controleren…', lambda: playable_stream(resolve(row)))
+                    stream = wait_job('Beschikbare stream controleren…', lambda cancel: find_stream(row, cancel), cancellable=True)
                     if stream is not None:
                         play(row['title'], stream)
                         return

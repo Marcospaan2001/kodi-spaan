@@ -2,7 +2,7 @@
 
 Spaan Repository biedt Krispijn Video en twee varianten van de Familie Krispijn-skin via één bron-URL.
 
-Krispijn Video 1.3.1 herstelt het vorige zijmenu en de zeven portretten. De add-on opent direct de eigen film- en serieinterface. Filmavond heeft alleen seizoensfilms; Verder kijken blijft een aparte tab. Zoeken staat rechtsboven; trailers openen op verzoek in een kleine speler met pauze- en sluitknoppen. Koppel Real-Debrid via Instellen; TMDb-scores vereisen geen extra account. Zie [SETUP.md](docs/SETUP.md) voor de actuele installatie.
+Krispijn Video 1.3.2 herstelt het vorige zijmenu en de zeven portretten. De add-on opent direct de eigen film- en serieinterface. Filmavond heeft alleen seizoensfilms; Verder kijken blijft een aparte tab. Zoeken staat rechtsboven; trailers openen op verzoek in een kleine speler met pauze- en sluitknoppen. Koppel Real-Debrid via Instellen; TMDb-scores vereisen geen extra account. Zie [SETUP.md](docs/SETUP.md) voor de actuele installatie.
 
 ## Installeren in Kodi
 
@@ -142,3 +142,5 @@ naamsvermelding, niet-commercieel gebruik en gelijk delen. De scripts in `tools/
 `repository.spaan/` zijn eigen werk.
 
 Sport biedt eigen bronzoekers voor Formule 1, voetbal en darts, zonder The Loop als add-on of repository. Eigen livestreamadressen blijven mogelijk.
+
+De hub onthoudt je posterselectie en laatste sportkeuze tijdens gebruik. Sport deelt één cache tussen de drie sporten en probeert bij afspelen ook alternatieve kanalen. Zie SETUP.md voor de grenzen en bekende beperkingen.

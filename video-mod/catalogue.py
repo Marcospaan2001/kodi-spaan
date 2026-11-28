@@ -1,9 +1,11 @@
 """Eén verzoek per cataloguspagina, lokale cache en herkenbare fouten. GPL-3.0."""
 from datetime import date
+from concurrent.futures import ThreadPoolExecutor, TimeoutError
 import hashlib
 import json
 import os
 import time
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -12,14 +14,45 @@ from urllib.error import HTTPError, URLError
 class CatalogueError(Exception):
     pass
 
+class CatalogueCancelled(CatalogueError):
+    pass
+
 class Catalogue:
     def __init__(self, token, cache_dir, transport=None, clock=time.time):
         self.token, self.cache_dir = token, Path(cache_dir)
         self.cancelled=lambda:False
         self.transport, self.clock = transport or self._request, clock
+        self.requests = ThreadPoolExecutor(max_workers=2, thread_name_prefix='krispijn-catalogue')
         self.cache_dir.mkdir(parents=True, exist_ok=True)
 
     def _request(self, path):
+        cancelled = self.cancelled
+        if cancelled():
+            raise CatalogueCancelled()
+        future = self.requests.submit(self._download, path)
+        while not cancelled():
+            try:
+                return future.result(timeout=0.1)
+            except TimeoutError:
+                if future.done():
+                    return future.result()
+        future.cancel()
+        raise CatalogueCancelled()
+
+    def close(self):
+        self.requests.shutdown(wait=False, cancel_futures=True)
+
+    def _save(self, file, data):
+        # Unieke tijdelijke bestanden voorkomen botsingen tussen Kodi-aanroepen.
+        temp = NamedTemporaryFile(mode='w', encoding='utf-8', dir=file.parent, delete=False)
+        try:
+            with temp:
+                json.dump({'time': self.clock(), 'data': data}, temp)
+            os.replace(temp.name, file)
+        finally:
+            Path(temp.name).unlink(missing_ok=True)
+
+    def _download(self, path):
         try:
             request = Request('https://api.themoviedb.org/3/' + path, headers={'Authorization': 'Bearer ' + self.token, 'User-Agent': 'Krispijn/1.1'})
             with urlopen(request, timeout=8) as response:
@@ -60,39 +93,42 @@ class Catalogue:
         cached=None
         try:
             cached=json.loads(file.read_text(encoding='utf-8'))
-            if self.clock()-cached['time'] < 900: return dict(cached['data'],stale=False)
-        except (OSError,ValueError,KeyError): pass
+            if isinstance(cached['data'], dict) and 0 <= self.clock()-cached['time'] < 900: return dict(cached['data'],stale=False)
+        except (OSError,ValueError,KeyError,TypeError): cached=None
         try:
             data=self.transport(path)
             if not isinstance(data,dict) or data.get('success') is False: raise CatalogueError('De catalogus gaf geen geldig antwoord.')
             raw=data.get('seasons' if kind=='season' else 'episodes' if kind=='episode' else 'results',[])
+            if not isinstance(raw,list):raise CatalogueError('De catalogus gaf geen geldig overzicht.')
             results=[]
             for row in raw:
+                if not isinstance(row,dict):continue
                 typ=row.get('media_type',kind)
                 if typ not in ('movie','tv','tvshow','season','episode') or row.get('adult'): continue
                 item=dict(row,krispijn_type='tvshow' if typ=='tv' else typ)
                 if typ in ('season','episode'): item.update(krispijn_show_id=tmdb_id, krispijn_season=season)
                 results.append(item)
             output={'results':results,'page':page,'total_pages':min(500,data.get('total_pages',1)),'stale':False}
-            temp=file.with_suffix('.tmp')
-            temp.write_text(json.dumps({'time':self.clock(),'data':output}),encoding='utf-8');os.replace(temp,file)
+            try:self._save(file, output)
+            except OSError:pass
             return output
+        except CatalogueCancelled:
+            raise
         except (CatalogueError, OSError):
-            if cached and self.clock()-cached.get('time',0)<7*86400: return dict(cached['data'],stale=True)
+            if cached and isinstance(cached.get('data'),dict) and 0 <= self.clock()-cached.get('time',0)<7*86400: return dict(cached['data'],stale=True)
             raise
 
     def cached_raw(self, path, ttl=86400):
         file=self.cache_dir/('raw-'+hashlib.sha256(path.encode()).hexdigest()+'.json')
         try:
             saved=json.loads(file.read_text(encoding='utf-8'))
-            if self.clock()-saved['time']<ttl:return saved['data']
-        except (ValueError,KeyError,OSError):pass
+            if isinstance(saved['data'],dict) and 0 <= self.clock()-saved['time']<ttl:return saved['data']
+        except (ValueError,KeyError,OSError,TypeError):pass
         data=self.transport(path)
         if not isinstance(data,dict) or data.get('success') is False:
             raise CatalogueError('De catalogus gaf geen geldig antwoord.')
-        temp=file.with_suffix('.tmp')
-        temp.write_text(json.dumps({'time':self.clock(),'data':data}),encoding='utf-8')
-        os.replace(temp,file)
+        try:self._save(file, data)
+        except OSError:pass
         return data
 
     def trailer(self, row):
@@ -100,7 +136,7 @@ class Catalogue:
         identifier=row.get('krispijn_show_id') or row['id']
         # Zonder taalfilter: één aanvraag met alle taalvarianten.
         data=self.cached_raw(f'{kind}/{int(identifier)}/videos')
-        videos=[v for v in data.get('results',[]) if v.get('site')=='YouTube'
+        videos=[v for v in (data.get('results') or []) if isinstance(v,dict) and v.get('site')=='YouTube'
                 and v.get('type')=='Trailer' and v.get('key')]
         videos.sort(key=lambda v:(bool(v.get('official')),v.get('iso_639_1') in ('nl','en'),v.get('published_at','')),reverse=True)
         return videos[0] if videos else None

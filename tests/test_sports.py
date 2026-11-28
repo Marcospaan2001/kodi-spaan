@@ -27,7 +27,7 @@ class Sports(unittest.TestCase):
         self.assertEqual(sport.direct_links('"https://example.org/a.m3u8?a=1&amp;b=2"',''), ['https://example.org/a.m3u8?a=1&b=2'])
 
     def test_one_failed_provider_keeps_other_results_and_cache(self):
-        def fetch(url):
+        def fetch(url, **kwargs):
             if 'fawanews' in url:
                 return FAWA
             raise sport.SportError('offline')

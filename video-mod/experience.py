@@ -32,6 +32,7 @@ def launch(params=None):
     artfile=profile/'catalogue-art.json'
     try: saved_art=json.loads(artfile.read_text(encoding='utf-8'))
     except (ValueError,OSError): saved_art={}
+    if not isinstance(saved_art, dict):saved_art={}
 
     class Cinema(xbmcgui.WindowXML):
         def __init__(self,*args,**kwargs):
@@ -40,6 +41,7 @@ def launch(params=None):
             self.condition=threading.Condition(); self.pending=None
             self.rows=[]; self.section='home'; self.query=''; self.page=1; self.pages=1
             self.groups={};self.active_list=60;self.focus_results=False; self.extra={}; self.history=[]; self.artist=saved_art; self.started=False
+            self.positions={};self.detail_key=None;self.last_sport=''
 
         def onInit(self):
             if self.started:return
@@ -53,7 +55,14 @@ def launch(params=None):
             initial=(params or {}).get('section','home')
             self.load(initial if initial in ('home','trending','cinema','tv','movie','search','continue','action','scifi') else 'home',query=(params or {}).get('query',''))
 
+        def position_key(self):
+            return (self.section,self.page,self.query,json.dumps({k:v for k,v in self.extra.items() if k!='refresh'},sort_keys=True))
+
         def load(self,section,page=1,query='',extra=None):
+            if self.groups.get(self.active_list):
+                self.positions[self.position_key()]=max(0,self.getControl(self.active_list).getSelectedPosition())
+                self.positions=dict(list(self.positions.items())[-40:])
+            self.detail_key=None
             self.focus_results=self.getFocusId() in (60,62,63,70)
             if self.focus_results:self.setFocusId(50)
             self.section,self.page,self.query=section,page,query
@@ -84,7 +93,7 @@ def launch(params=None):
                     if self.closed:return
                     job=self.pending;self.pending=None
                 gen,section,page,query,extra=job
-                self.catalogue.cancelled=lambda:self.closed or gen!=self.generation
+                self.catalogue.cancelled=lambda gen=gen:self.closed or gen!=self.generation
                 try:
                     if section=='home':
                         for category,cid,status in [('home',62,'season_status')]:
@@ -100,7 +109,7 @@ def launch(params=None):
                         continue
                     elif section=='sports':
                         from modules.krispijn_sport_sources import hub_events
-                        data=hub_events(extra.get('sport',''),profile,addon.getAddonInfo('path'),extra.get('refresh',False))
+                        data=hub_events(extra.get('sport',''),profile,addon.getAddonInfo('path'),extra.get('refresh',False),cancelled=lambda gen=gen:self.closed or gen!=self.generation)
                     elif section=='continue':data=self.progress()
                     else:
                         if section=='action':extra.update(media='movie',genres='28')
@@ -128,7 +137,7 @@ def launch(params=None):
                 item.setProperty('score',f"TMDb {float(row.get('vote_average') or 0):.1f}" if row.get('vote_average') else '')
                 item.setProperty('group',row.get('krispijn_group',''))
                 item.setProperty('event_detail',row.get('detail',''))
-                item.setProperty('provider',row.get('provider',''))
+                item.setProperty('provider',row.get('source_caption',row.get('provider','')))
                 percent=max(0,min(100,float(row.get('krispijn_progress') or 0)))
                 item.setProperty('progress',str(int(percent)))
                 item.setProperty('has_progress','true' if percent>0 else '')
@@ -136,8 +145,9 @@ def launch(params=None):
                 item.setProperty('kind',{'movie':'FILM','tvshow':'SERIE','season':'SEIZOEN','episode':'AFLEVERING','sport_event':'SPORT'}[kind])
                 items.append(item)
                 if kind in ('movie','tvshow') and not row.get('krispijn_route'):self.artist[f"{kind}:{row['id']}"]=row
+            if len(self.artist)>600:self.artist=dict(list(self.artist.items())[-500:])
             if cid==62 and not items:items.append(xbmcgui.ListItem(label='Nog geen titels'))
-            position=max(0,self.getControl(cid).getSelectedPosition())
+            position=self.positions.get(self.position_key(),0)
             self.getControl(cid).reset()
             self.getControl(cid).addItems(items)
             if items:self.getControl(cid).selectItem(min(position,len(items)-1))
@@ -188,6 +198,9 @@ def launch(params=None):
             welcoming=self.section=='home' and self.getFocusId()==50
             self.setProperty('welcome','true' if welcoming else '')
             row=self.selected()
+            key=(id(row),welcoming,self.section)
+            if self.detail_key==key:return
+            self.detail_key=key
             if welcoming or not row:
                 self.setProperty('title','Een avond voor ons samen' if self.section=='home' else 'Krispijn Sport' if self.section=='sports' else 'Kies wat je wilt kijken')
                 self.setProperty('overview','Kies je sport. Bekijk uitzendingen en beschikbare starttijden. We controleren de stream voordat hij start.' if self.section=='sports' else '')
@@ -214,7 +227,8 @@ def launch(params=None):
         def onClick(self,control):
             if control in (90,91,92):
                 from modules.krispijn_sport_sources import SPORTS
-                self.load('sports',extra={'sport':SPORTS[control-90]});return
+                self.last_sport=SPORTS[control-90]
+                self.load('sports',extra={'sport':self.last_sport});return
             if control==93:
                 self.load('sports',extra=dict(self.extra,refresh=True));return
             if control==94:
@@ -246,15 +260,15 @@ def launch(params=None):
                     if len(query)<2:return
                     self.history=[];self.load('search',query=query);return
                 if section=='genres':self.filters();return
-                self.history=[];self.load(section)
+                self.history=[];self.load(section,extra={'sport':self.last_sport} if section=='sports' and self.last_sport else None)
             elif control in (60,62,63,70):
                 if control in (60,62,63):self.active_list=control
                 row=self.selected()
                 if not row:return
                 if row['krispijn_type']=='sport_event':
                     from modules.krispijn_sports import wait_job,play as play_sport
-                    from modules.krispijn_sport_sources import resolve,playable_stream
-                    stream=wait_job('Beschikbare stream controleren…',lambda:playable_stream(resolve(row)))
+                    from modules.krispijn_sport_sources import find_stream
+                    stream=wait_job('Beschikbare stream controleren…',lambda cancel:find_stream(row,cancel),cancellable=True)
                     if stream is not None:play_sport(row['title'],stream)
                     return
                 play=route(row)
@@ -288,7 +302,9 @@ def launch(params=None):
             result={}
             def lookup():
                 try:result['video']=self.catalogue.trailer(row)
-                except (CatalogueError,OSError):result['error']=True
+                except Exception as error:
+                    result['error']=True
+                    xbmc.log('Krispijn trailer: '+type(error).__name__,xbmc.LOGERROR)
             task=threading.Thread(target=lookup,daemon=True);task.start()
             monitor=xbmc.Monitor()
             while task.is_alive():
@@ -335,6 +351,7 @@ def launch(params=None):
 
         def close(self):
             self.closed=True
+            self.catalogue.close()
             with self.condition:self.condition.notify()
             try:
                 profile.mkdir(parents=True,exist_ok=True)

@@ -4,11 +4,13 @@ Zie SPORT-LICENSE.txt. Geen Loop-catalogus, externe code-updater of telemetrie.
 """
 import html
 import json
+import os
 import re
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from datetime import datetime
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from urllib.parse import quote, urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
@@ -21,7 +23,7 @@ class SportError(Exception):
     pass
 
 
-def request(url, referer='', post=None):
+def request(url, referer='', post=None, timeout=8):
     if urlsplit(url).scheme not in ('http', 'https'):
         raise SportError('Ongeldig bronadres')
     headers = {'User-Agent': UA, 'Accept-Encoding': 'identity'}
@@ -29,7 +31,7 @@ def request(url, referer='', post=None):
         headers['Referer'] = referer
     data = urlencode(post).encode() if post else None
     try:
-        with urlopen(Request(url, data=data, headers=headers), timeout=8) as response:
+        with urlopen(Request(url, data=data, headers=headers), timeout=timeout) as response:
             raw = response.read(2 * 1024 * 1024 + 1)
             if len(raw) > 2 * 1024 * 1024:
                 raise SportError('Bronantwoord te groot')
@@ -99,33 +101,74 @@ def parse_center(page):
     return rows
 
 
-def events(sport, cache, refresh=False):
-    """Twee begrensde aanvragen parallel, alleen na openen Sport; cache 2 minuten."""
+class SportCancelled(SportError):
+    pass
+
+
+def check_cancelled(cancelled=None, deadline=None):
+    if cancelled and cancelled():
+        raise SportCancelled('Ophalen geannuleerd')
+    if deadline is not None and time.monotonic() >= deadline:
+        raise SportError('De sportbron reageert te langzaam. Probeer een andere uitzending of probeer opnieuw.')
+
+
+def events(sport, cache, refresh=False, cancelled=None):
+    """De drie sporten delen twee bronaanvragen en een cache van twee minuten."""
     path = cache / 'sports-events.json'
-    if not refresh:
-        try:
-            saved = json.loads(path.read_text(encoding='utf-8'))
-            if 0 <= time.time() - saved['time'] < 120:
-                return [r for r in saved['rows'] if r['sport'] == sport], saved['errors']
-        except (OSError, ValueError, KeyError, TypeError):
-            pass
+    saved = {}
+    try:
+        saved = json.loads(path.read_text(encoding='utf-8'))
+        if not isinstance(saved, dict) or not isinstance(saved.get('rows'), list):
+            saved = {}
+        ttl = 20 if saved.get('errors') else 120
+        if not refresh and 0 <= time.time() - saved.get('time', 0) < ttl:
+            return [r for r in saved['rows'] if isinstance(r, dict) and r.get('sport') == sport], saved.get('errors', [])
+    except (OSError, ValueError, KeyError, TypeError):
+        saved = {}
+    check_cancelled(cancelled)
     def load(provider):
         try:
             if provider == 'FawaNews':
-                return parse_fawa(request('http://www.fawanews.sc/')), None
-            return parse_center(request('https://streamcenter.st/game-cards/embed')), None
+                return parse_fawa(request('http://www.fawanews.sc/', timeout=4)), False
+            return parse_center(request('https://streamcenter.st/game-cards/embed', timeout=4)), False
         except SportError:
-            return [], provider
-    rows, errors = [], []
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        for result, error in pool.map(load, PROVIDERS):
-            rows.extend(result)
-            if error:
-                errors.append(error)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix('.tmp')
-    tmp.write_text(json.dumps(dict(time=time.time(), rows=rows, errors=errors)), encoding='utf-8')
-    tmp.replace(path)
+            return [], True
+    pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix='krispijn-sports')
+    futures = {pool.submit(load, provider): provider for provider in PROVIDERS}
+    rows, errors, provider_times = [], [], {}
+    try:
+        while futures:
+            check_cancelled(cancelled)
+            done, _ = wait(futures, timeout=0.1, return_when=FIRST_COMPLETED)
+            for future in done:
+                provider = futures.pop(future)
+                result, failed = future.result()
+                stamp = time.time()
+                if failed:
+                    errors.append(provider)
+                    stamp = saved.get('provider_times', {}).get(provider, saved.get('time', 0))
+                    if 0 <= time.time() - stamp < 900:
+                        result = [dict(r, stale=True) for r in saved.get('rows', [])
+                                  if isinstance(r, dict) and r.get('provider') == provider]
+                rows.extend(result)
+                provider_times[provider] = stamp
+        check_cancelled(cancelled)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+    # Een vaste volgorde voorkomt verspringende lijsten door snellere bronantwoorden.
+    rows.sort(key=lambda r: PROVIDERS.index(r['provider']))
+    errors.sort(key=PROVIDERS.index)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temp = NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False)
+        try:
+            with temp:
+                json.dump(dict(time=time.time(), rows=rows, errors=errors, provider_times=provider_times), temp)
+            os.replace(temp.name, path)
+        finally:
+            Path(temp.name).unlink(missing_ok=True)
+    except OSError:
+        pass
     return [r for r in rows if r['sport'] == sport], errors
 
 
@@ -144,38 +187,73 @@ def direct_links(page, base):
     return list(dict.fromkeys(urljoin(base, u) for u in links if '.m3u8' in u))
 
 
-def resolve(row):
-    address = row['url']
-    if row.get('provider') == 'StreamsCenter':
-        match = urlsplit(address).path.rsplit('/', 1)[-1]
-        raw = request('https://streamcenter.st/api/stream/iframe/' + quote(match, safe=''))
+def resolve_candidates(row, cancelled=None, deadline=None):
+    """Probeer maximaal drie aangeboden kanalen, pas nadat een uitzending is gekozen."""
+    check_cancelled(cancelled, deadline)
+    addresses = [row['url']]
+    if row.get('provider', '').split(' | ', 1)[0] == 'StreamsCenter':
+        match = urlsplit(row['url']).path.rsplit('/', 1)[-1]
+        raw = request('https://streamcenter.st/api/stream/iframe/' + quote(match, safe=''),
+                      timeout=min(4, max(0.1, deadline - time.monotonic())) if deadline else 4)
         try:
             entries = json.loads(raw)
-            address = next(e['embedUrl'] for e in entries if isinstance(e, dict) and e.get('embedUrl'))
-        except (ValueError, TypeError, KeyError, StopIteration):
-            raise SportError('Deze uitzending heeft nog geen beschikbare stream')
-    visited = set()
-    referer = row['url']
-    # Geen onbeperkte iframeketens of externe resolver-add-ons.
-    for _ in range(3):
-        if address in visited:
-            break
-        visited.add(address)
-        page = request(address, referer)
-        links = direct_links(page, address)
-        if links:
-            origin = '{0.scheme}://{0.netloc}'.format(urlsplit(address))
-            return [dict(url=u, headers={'User-Agent': UA, 'Referer': address, 'Origin': origin}) for u in links]
-        frame = re.search(r'''<iframe\b[^>]*\bsrc=["']([^"']+)["']''', page, re.I)
-        if not frame:
-            break
-        referer, address = address, urljoin(address, html.unescape(frame[1]))
-    raise SportError('Deze bron biedt nu geen ondersteunde stream. Kies een andere uitzending of bron.')
+            if not isinstance(entries, list):
+                raise ValueError('Ongeldige kanalenlijst')
+            addresses = list(dict.fromkeys(e['embedUrl'] for e in entries
+                             if isinstance(e, dict) and isinstance(e.get('embedUrl'), str)
+                             and urlsplit(e['embedUrl']).scheme in ('http', 'https')))[:3]
+        except (ValueError, TypeError, KeyError):
+            raise SportError('Deze uitzending heeft nog geen beschikbare stream') from None
+    found = False
+    for address in addresses:
+        visited = set()
+        referer = row['url']
+        for _ in range(3):
+            check_cancelled(cancelled, deadline)
+            if address in visited:
+                break
+            visited.add(address)
+            try:
+                timeout = min(4, max(0.1, deadline - time.monotonic())) if deadline else 4
+                page = request(address, referer, timeout=timeout)
+            except SportError:
+                break
+            check_cancelled(cancelled, deadline)
+            links = direct_links(page, address)
+            if links:
+                origin = '{0.scheme}://{0.netloc}'.format(urlsplit(address))
+                found = True
+                yield [dict(url=u, headers={'User-Agent': UA, 'Referer': address, 'Origin': origin}) for u in links]
+                break
+            frame = re.search(r'''<iframe\b[^>]*\bsrc=["']([^"']+)["']''', page, re.I)
+            if not frame:
+                break
+            referer, address = address, urljoin(address, html.unescape(frame[1]))
+    if not found:
+        raise SportError('Deze bron biedt nu geen ondersteunde stream. Kies een andere uitzending of bron.')
 
 
-def playable_stream(sources):
+def resolve(row):
+    return next(resolve_candidates(row))
+
+
+def find_stream(row, cancelled=None):
+    deadline = time.monotonic() + 15
+    last_error = None
+    for sources in resolve_candidates(row, cancelled, deadline):
+        try:
+            return playable_stream(sources, cancelled, deadline)
+        except SportCancelled:
+            raise
+        except SportError as error:
+            last_error = error
+    raise last_error or SportError('Geen beschikbare stream voor deze uitzending')
+
+
+def playable_stream(sources, cancelled=None, deadline=None):
     """Probeer CDN-alternatieven voordat een onbeschikbare HLS-bron naar Kodi gaat."""
     for stream in sources[:4]:
+        check_cancelled(cancelled, deadline)
         address = stream.get('url', '')
         if urlsplit(address).scheme not in ('http', 'https'):
             continue
@@ -185,9 +263,12 @@ def playable_stream(sources):
         try:
             # Een masterplaylist kan beschikbaar zijn terwijl de mediaplaylist 404 geeft.
             for depth in range(3):
-                with urlopen(Request(address, headers=headers), timeout=4) as response:
+                check_cancelled(cancelled, deadline)
+                timeout = min(4, max(0.1, deadline - time.monotonic())) if deadline else 4
+                with urlopen(Request(address, headers=headers), timeout=timeout) as response:
                     final_url = response.geturl()
                     body = response.read(512 * 1024 + 1)
+                check_cancelled(cancelled, deadline)
                 if len(body) > 512 * 1024:
                     raise SportError('Ongeldige afspeellijst')
                 text = body.decode('utf-8-sig').lstrip()
@@ -211,6 +292,8 @@ def playable_stream(sources):
                     raise SportError('De uitzending heeft nog geen videofragmenten')
                 # Bewaar master-URL voor Kodi's normale kwaliteitskeuze.
                 return dict(stream, quality=quality) if quality else stream
+        except SportCancelled:
+            raise
         except (OSError, ValueError, UnicodeError, SportError):
             continue
     raise SportError('Deze uitzending is nog niet beschikbaar of tijdelijk offline. '
@@ -218,20 +301,22 @@ def playable_stream(sources):
                      'of kies een andere uitzending. Er wordt niets aan je instellingen veranderd.')
 
 
-def hub_events(sport, profile, addon_path, refresh=False):
+def hub_events(sport, profile, addon_path, refresh=False, cancelled=None):
     if sport not in SPORTS:
         return {'results': [], 'status': 'Kies hierboven Formule 1, Voetbal of Darts.'}
-    rows, errors = events(sport, profile, refresh)
+    rows, errors = events(sport, profile, refresh, cancelled)
     art = ('f1', 'voetbal', 'darts')[SPORTS.index(sport)]
     results = []
     for row in rows:
         title = re.sub(r'\s*---\s*CH\s*\d+\s*$', '', row['title'], flags=re.I)
         channel = re.search(r'CH\s*(\d+)\s*$', row['title'], re.I)
-        results.append(dict(row, title=title, provider=row['provider'] + (' | Kanaal ' + channel[1] if channel else ''), krispijn_type='sport_event', krispijn_group=sport,
+        results.append(dict(row, title=title, source_caption=row['provider'] + (' | Kanaal ' + channel[1] if channel else ''), krispijn_type='sport_event', krispijn_group=sport,
                             poster_path=str(Path(addon_path) / 'resources/media/sports' / (art + '.png')),
                             overview=row['detail'] + '\nBron: ' + row['provider'] +
                             '\nBeschikbaarheid en beeldkwaliteit hangen af van de bron. Een vermelding betekent niet dat de stream al actief is.'))
     status = f'{sport} | {len(results)} uitzendingen' if results else sport + ' | Nog geen uitzendingen gevonden. Probeer later opnieuw.'
+    if any(r.get('stale') for r in rows):
+        status += ' | Deels bewaarde uitzendingen'
     if errors:
         status += ' | Niet bereikbaar: ' + ', '.join(errors)
     return {'results': results, 'status': status}
