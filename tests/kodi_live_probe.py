@@ -43,7 +43,7 @@ for name in ('script.module.requests', 'plugin.video.youtube'):
     install(name)
 probe = ADDONS / 'script.krispijn.lab'
 probe.mkdir(exist_ok=True)
-(probe / 'addon.xml').write_text('<addon id="script.krispijn.lab" name="Krispijn runtime probe" version="1.0.0" provider-name="Spaan"><requires><import addon="xbmc.python" version="3.0.0"/></requires><extension point="xbmc.python.script" library="probe.py"/><extension point="xbmc.addon.metadata"><summary lang="en">Temporary runtime probe</summary><description lang="en">Temporary runtime probe</description><platform>all</platform><license>GPL-3.0</license></extension></addon>')
+(probe / 'addon.xml').write_text('<addon id="script.krispijn.lab" name="Krispijn runtime probe" version="1.0.0" provider-name="Spaan"><requires><import addon="xbmc.python" version="3.0.0"/><import addon="script.module.requests" version="0.0.0"/></requires><extension point="xbmc.python.script" library="probe.py"/><extension point="xbmc.addon.metadata"><summary lang="en">Temporary runtime probe</summary><description lang="en">Temporary runtime probe</description><platform>all</platform><license>GPL-3.0</license></extension></addon>')
 (probe / 'probe.py').write_text(r'''
 import sys, json, time, threading, traceback
 from pathlib import Path
