@@ -168,15 +168,29 @@ openen, posters en scores te bekijken en de melding bij ontbrekende koppeling te
 controleren. Op verzoek van Marco zijn verdere tests gestopt. Real-Debrid-afspelen,
 annuleren, hervatten en Shield-prestaties zijn voor deze release niet live bevestigd.
 
-## Actuele gebruikerskeuzes, release 1.3.0
 
-Rustige luxe met horizontale hoofdnavigatie: Filmavond, Films, Series en Sport.
-Trending, Bioscoop, Genres en filters en Verder kijken staan in een tweede rij.
-TV & Nieuws is op verzoek volledig verwijderd. Filmavond bevat alleen seizoensfilms.
-Posterformaten blijven gelijk. Per Kodi-sessie wordt één lokaal familieportret
-gekozen; geen diavoorstelling of portretten over de laadindicator.
+## Herstel vorige weergave, video 1.3.1 en Kodi 21-skin 1.1.3
 
-Sport heeft acht categorieën en de taaltabs Nederlands, Engels en Overige streams.
-Taal komt uitsluitend uit expliciete bronmetadata; onbekend hoort bij Overige.
-De standaard is Nederlands. Geen automatische accountcontrole of metadata voor
-alle sporten bij opstarten. De bestaande Real-Debrid-reparatie blijft behouden.
+De indeling van vóór 1.3.0 is terug. Links staan Filmavond, Trending, Bioscoop,
+Series, Sport, Genres en filters, Verder kijken, Afspelen stoppen en Instellen.
+De vaste achtergrond en de zeven familieportretten zijn teruggezet. Ook Sport
+gebruikt weer de vorige drie tegels. Zoeken blijft rechtsboven.
+
+Real-Debrid biedt koppelen met code en koppelen met een persoonlijke API-sleutel.
+Bij een geweigerde codeaanvraag verschijnt een melding met de alternatieve methode.
+Kies Instellen > Real-Debrid > Persoonlijke API-sleutel gebruiken. Open zelf
+https://real-debrid.com/apitoken terwijl je bent ingelogd en voer de sleutel in Kodi
+in. De invoer is afgeschermd. Het account wordt gecontroleerd voordat de sleutel
+lokaal wordt opgeslagen. Een fout of annulering behoudt de eerdere koppeling.
+Een geslaagde koppeling toont een melding en een accountbevestiging.
+De sleutel en accountgegevens horen uitsluitend in het privéprofiel op het apparaat.
+
+De trailer gebruikt nu een gewoon videovenster. YouTube start via de asynchrone
+PlayMedia-opdracht nadat het venster is geopend. Laden, afspeelfouten, afloop en een
+start die langer dan 45 seconden duurt krijgen zichtbare tekst. Sluiten stopt de
+speler. Een laat afspeelsignaal na sluiten stopt eveneens de trailer.
+De kleine speler, pauzeknop en sluitknop blijven beschikbaar.
+
+De codeaanvraag gaf tijdens de controle nog HTTP 403 met wrong_parameter.
+De alternatieve sleutelmethode is automatisch getest met gesimuleerde antwoorden.
+Een echte accountkoppeling en YouTube-beeld op de Shield zijn nog niet bevestigd.

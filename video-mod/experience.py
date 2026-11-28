@@ -3,11 +3,11 @@ import json
 import os
 import sqlite3
 import threading
+import time
 from pathlib import Path
 from urllib.parse import urlencode
 
-NAV=[('home','Filmavond'),('movie','Films'),('tv','Series'),('sports','Sport')]
-BROWSE=[('trending','Trending'),('cinema','Bioscoop'),('genres','Genres en filters'),('continue','Verder kijken')]
+NAV=[('home','Filmavond'),('trending','Trending'),('cinema','Bioscoop'),('tv','Series'),('sports','Sport'),('genres','Genres en filters'),('continue','Verder kijken'),('stop','Afspelen stoppen'),('settings','Instellen')]
 BASE='plugin://plugin.video.krispijn/?'
 
 
@@ -46,16 +46,12 @@ def launch(params=None):
             self.started=True
             nav=self.getControl(50)
             for key,title in NAV: nav.addItem(xbmcgui.ListItem(label=title))
-            from modules.krispijn_welcome import prepare
-            self.getControl(300).setImage(prepare())
-            for key,title in BROWSE:self.getControl(51).addItem(xbmcgui.ListItem(label=title))
-            from modules.krispijn_sport_sources import SPORTS
-            for title in SPORTS:self.getControl(90).addItem(xbmcgui.ListItem(label=title))
+            for i in range(7):self.getControl(300+i).setImage(os.path.join(addon.getAddonInfo('path'),'extras/portraits',f'portret-{i+1}.jpg'))
             self.setProperty('account',offline_status(addon));self.setProperty('welcome','true')
             self.setFocusId(50)
             threading.Thread(target=self.worker,daemon=True).start()
             initial=(params or {}).get('section','home')
-            self.load(initial if initial in ('home','trending','cinema','tv','movie','search','continue','action','scifi','sports') else 'home',query=(params or {}).get('query',''))
+            self.load(initial if initial in ('home','trending','cinema','tv','movie','search','continue','action','scifi') else 'home',query=(params or {}).get('query',''))
 
         def load(self,section,page=1,query='',extra=None):
             self.focus_results=self.getFocusId() in (60,62,63,70)
@@ -63,19 +59,18 @@ def launch(params=None):
             self.section,self.page,self.query=section,page,query
             self.extra=extra or {}
             self.generation+=1
-            self.setProperty('section',dict(NAV+BROWSE).get(section,{'search':'Zoeken','movie':'Films','episodes':'Afleveringen','seasons':'Seizoenen'}.get(section,'Films')))
+            self.setProperty('section',dict(NAV).get(section,{'search':'Zoeken','movie':'Films','episodes':'Afleveringen','seasons':'Seizoenen'}.get(section,'Films')))
             self.setProperty('status','Even ophalen…');self.setProperty('loading','true')
             self.setProperty('welcome','true' if section=='home' else '')
             self.setProperty('home','true' if section=='home' else '')
             self.setProperty('sports','true' if section=='sports' else '')
             self.setProperty('sport_choice',self.extra.get('sport',''))
-            self.setProperty('sport_language',self.extra.get('language','nl'))
             self.setProperty('sport_items','')
             self.setProperty('season_title',seasonal_selection()[0])
             self.setProperty('season_status','Wordt geladen…')
             for cid in (60,62,63):self.getControl(cid).reset()
             self.rows=[];self.groups={};self.active_list=62 if section=='home' else 63 if section=='sports' else 60
-            self.setProperty('title','Een avond voor ons samen' if section=='home' else dict(NAV+BROWSE).get(section,'Kies wat je wilt kijken'))
+            self.setProperty('title','Een avond voor ons samen' if section=='home' else dict(NAV).get(section,'Kies wat je wilt kijken'))
             self.setProperty('overview','Films en series, op jouw tempo.');self.setProperty('detail','')
             self.getControl(201).setImage('')
             self.setProperty('action','')
@@ -105,7 +100,7 @@ def launch(params=None):
                         continue
                     elif section=='sports':
                         from modules.krispijn_sport_sources import hub_events
-                        data=hub_events(extra.get('sport',''),profile,addon.getAddonInfo('path'),extra.get('refresh',False),extra.get('language','nl'))
+                        data=hub_events(extra.get('sport',''),profile,addon.getAddonInfo('path'),extra.get('refresh',False))
                     elif section=='continue':data=self.progress()
                     else:
                         if section=='action':extra.update(media='movie',genres='28')
@@ -133,7 +128,7 @@ def launch(params=None):
                 item.setProperty('score',f"TMDb {float(row.get('vote_average') or 0):.1f}" if row.get('vote_average') else '')
                 item.setProperty('group',row.get('krispijn_group',''))
                 item.setProperty('event_detail',row.get('detail',''))
-                item.setProperty('provider',row.get('source_caption',row.get('provider','')))
+                item.setProperty('provider',row.get('provider',''))
                 percent=max(0,min(100,float(row.get('krispijn_progress') or 0)))
                 item.setProperty('progress',str(int(percent)))
                 item.setProperty('has_progress','true' if percent>0 else '')
@@ -217,18 +212,9 @@ def launch(params=None):
             elif action.getId() in (1,2,3,4,7,107):self.focus_details()
 
         def onClick(self,control):
-            if control==90:
+            if control in (90,91,92):
                 from modules.krispijn_sport_sources import SPORTS
-                self.load('sports',extra={'sport':SPORTS[self.getControl(90).getSelectedPosition()],'language':self.extra.get('language','nl')});return
-            if control in (95,96,97):
-                self.load('sports',extra=dict(self.extra,language={95:'nl',96:'en',97:'other'}[control]));return
-            if control==83:self.settings();return
-            if control==84:
-                xbmc.Player().stop();return
-            if control==51:
-                section=BROWSE[self.getControl(51).getSelectedPosition()][0]
-                if section=='genres':self.filters();return
-                self.history=[];self.load(section);return
+                self.load('sports',extra={'sport':SPORTS[control-90]});return
             if control==93:
                 self.load('sports',extra=dict(self.extra,refresh=True));return
             if control==94:
@@ -356,9 +342,9 @@ def launch(params=None):
             except OSError:pass
             super().close()
 
-    class Trailer(xbmcgui.WindowXMLDialog):
+    class Trailer(xbmcgui.WindowXML):
         def __init__(self,*args,**kwargs):
-            self.video=kwargs.pop('video');self.started=False
+            self.video=kwargs.pop('video');self.started=False;self.stopped=threading.Event()
             super().__init__(*args,**kwargs)
         def onInit(self):
             if self.started:return
@@ -366,7 +352,23 @@ def launch(params=None):
             self.setProperty('title',self.video.get('name','Trailer'))
             self.setFocusId(91)
             url='plugin://plugin.video.youtube/play/?'+urlencode({'video_id':self.video['key'],'audio_only':'false','ask_for_quality':'false'})
-            xbmc.Player().play(url,windowed=True)
+            self.player = TrailerPlayer(self)
+            self.setProperty('status', 'Trailer wordt via YouTube opgehaald…')
+            # PlayMedia plant de resolver buiten onInit, zodat het videovenster
+            # eerst kan worden getekend en YouTube zijn eigen dialogen kan openen.
+            xbmc.executebuiltin('PlayMedia(' + url + ',1)')
+            threading.Thread(target=self.watch_start, daemon=True).start()
+        def watch_start(self):
+            monitor = xbmc.Monitor()
+            deadline = time.monotonic() + 45
+            while not self.stopped.is_set() and not monitor.abortRequested():
+                if self.player.isPlayingVideo():
+                    return
+                if time.monotonic() >= deadline:
+                    self.setProperty('status', 'YouTube is niet gestart. Sluit de trailer en controleer YouTube via Instellen.')
+                    return
+                if self.stopped.wait(0.2):
+                    return
         def onClick(self,control):
             if control==91:
                 if xbmc.Player().isPlayingVideo():xbmc.executebuiltin('PlayerControl(Play)')
@@ -374,8 +376,25 @@ def launch(params=None):
         def onAction(self,action):
             if action.getId() in (9,10,92,216,247):self.close()
         def close(self):
-            xbmc.Player().stop()
+            self.stopped.set()
+            self.player.stop()
             super().close()
+
+    class TrailerPlayer(xbmc.Player):
+        def __init__(self, preview):
+            super().__init__()
+            self.preview = preview
+        def onAVStarted(self):
+            if self.preview.stopped.is_set():
+                self.stop()
+            else:
+                self.preview.setProperty('status', '')
+        def onPlayBackError(self):
+            if not self.preview.stopped.is_set():
+                self.preview.setProperty('status', 'YouTube kon de trailer niet afspelen. Open YouTube via Instellen voor de foutmelding.')
+        def onPlayBackEnded(self):
+            if not self.preview.stopped.is_set():
+                self.preview.setProperty('status', 'Trailer afgelopen. Kies Trailer sluiten om terug te gaan.')
 
     try:
         migrate(addon)

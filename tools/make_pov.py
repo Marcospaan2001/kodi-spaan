@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM_ID = 'plugin.video.pov'
 ADDON_ID = 'plugin.video.krispijn'
-VERSION = '1.3.0'
+VERSION = '1.3.1'
 URL = 'https://raw.githubusercontent.com/kodifitzwell/repo/2c8390c6e65213853a862a00044597946b946132/plugin.video.pov/plugin.video.pov-6.11.03.zip'
 SHA256 = '9ac93ad045910774503cbfeeb45b63bbd9b23837c9e76749885076c9b11edfba'
 
@@ -59,6 +59,13 @@ def make_pov():
                 )
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(content)
+    rd_path = folder / 'resources/lib/indexers/realdebrid_api.py'
+    rd_text = rd_path.read_text(encoding='utf-8')
+    old = '\tdef refresh_token(self):\n\t\ttry:'
+    if rd_text.count(old) != 1:
+        raise ValueError('Onverwachte Real-Debrid-tokenvernieuwing')
+    rd_text = rd_text.replace(old, '\tdef refresh_token(self):\n\t\tif not kodi_utils.get_setting("rd.refresh"):\n\t\t\treturn False\n\t\ttry:')
+    rd_path.write_text(rd_text, encoding='utf-8')
     # Een zoekterm mag geen eigen URL-parameters introduceren.
     search_path = folder / 'resources/lib/indexers/tmdb_api.py'
     search_text = search_path.read_text(encoding='utf-8')
@@ -122,7 +129,7 @@ def make_pov():
         ET.SubElement(category, 'setting', {'id':key,'type':'text','default':'','visible':'false'})
     settings_path.write_bytes(ET.tostring(settings.getroot(), encoding='utf-8', xml_declaration=True))
     shutil.copyfile(ROOT / 'video-mod/hub.py', folder / 'resources/lib/modules/krispijn_hub.py')
-    for name in ('catalogue', 'welcome', 'experience', 'accounts', 'playback_setup', 'languages', 'sports', 'sport_sources', 'trailer_setup'):
+    for name in ('catalogue', 'experience', 'accounts', 'playback_setup', 'languages', 'sports', 'sport_sources', 'trailer_setup'):
         shutil.copyfile(ROOT / f'video-mod/{name}.py', folder / f'resources/lib/modules/krispijn_{name}.py')
     shutil.copytree(ROOT / 'video-mod/resources', folder / 'resources', dirs_exist_ok=True)
     shutil.copytree(ROOT / 'skin-mod/portraits', folder / 'extras/portraits', dirs_exist_ok=True)
@@ -177,7 +184,7 @@ def make_pov():
     shutil.copyfile(ROOT / 'video-mod/SPORT-LICENSE.txt', folder / 'SPORT-LICENSE.txt')
     shutil.copyfile(ROOT / 'video-mod/SPORT-SOURCES.md', folder / 'SPORT-SOURCES.md')
     (folder / 'FORK.md').write_text(
-        '# Krispijn Video 1.3.0\n\nGebaseerd op POV 6.11.03 van kodifitzwell, GPL-3.0.\n'
+        '# Krispijn Video 1.3.1\n\nGebaseerd op POV 6.11.03 van kodifitzwell, GPL-3.0.\n'
         'Broncode: https://github.com/Marcospaan2001/kodi-spaan\n'
         'Bouw: tools/make_pov.py, aanpassingen: video-mod/.\n'
         'Eigen addon-id, Nederlands startmenu, beperkte lokale opstartservice,\n'
@@ -189,7 +196,7 @@ def make_pov():
         ast.parse(file.read_text(encoding='utf-8-sig'), filename=str(file))
     for file in folder.rglob('*.xml'):
         ET.parse(file)
-    print('  Krispijn Video 1.3.0 op basis van POV 6.11.03, bron-SHA256 akkoord')
+    print('  Krispijn Video 1.3.1 op basis van POV 6.11.03, bron-SHA256 akkoord')
     return folder
 
 

@@ -14,15 +14,14 @@ from urllib.request import Request, urlopen
 
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'
 PROVIDERS = ('FawaNews', 'StreamsCenter')
-SPORTS = ('Voetbal', 'Formule 1', 'Darts', 'Boksen / kickboksen', 'MMA / UFC', 'Wielrennen', 'Tennis', 'Schaatsen')
-SPORT_ART = dict(zip(SPORTS, ('voetbal', 'f1', 'darts', 'boxing', 'mma', 'cycling', 'tennis', 'skating')))
+SPORTS = ('Formule 1', 'Voetbal', 'Darts')
 
 
 class SportError(Exception):
     pass
 
 
-def request(url, referer='', post=None, timeout=8):
+def request(url, referer='', post=None):
     if urlsplit(url).scheme not in ('http', 'https'):
         raise SportError('Ongeldig bronadres')
     headers = {'User-Agent': UA, 'Accept-Encoding': 'identity'}
@@ -30,7 +29,7 @@ def request(url, referer='', post=None, timeout=8):
         headers['Referer'] = referer
     data = urlencode(post).encode() if post else None
     try:
-        with urlopen(Request(url, data=data, headers=headers), timeout=timeout) as response:
+        with urlopen(Request(url, data=data, headers=headers), timeout=8) as response:
             raw = response.read(2 * 1024 * 1024 + 1)
             if len(raw) > 2 * 1024 * 1024:
                 raise SportError('Bronantwoord te groot')
@@ -49,14 +48,6 @@ def sport_for(title):
         return 'Darts'
     if re.search(r'\b(f1|formula\s*1|formule\s*1|formula one)\b', value):
         return 'Formule 1'
-    for pattern, sport in (
-        (r'\b(mma|ufc|bellator|pfl)\b', 'MMA / UFC'),
-        (r'\b(boxing|boksen|kickboxing|kickboksen|glory|one championship)\b', 'Boksen / kickboksen'),
-        (r'\b(cycling|wielrennen|cyclocross|uci|tour de france|giro|vuelta)\b', 'Wielrennen'),
-        (r'\b(tennis|atp|wta|wimbledon|roland garros|davis cup)\b', 'Tennis'),
-        (r'\b(speed skating|schaatsen|short track|shorttrack)\b', 'Schaatsen'),
-    ):
-        if re.search(pattern, value):return sport
     # American football and other sports must not enter the football category.
     if re.search(r'\b(nfl|ncaa|basketball|nba|hockey|nhl|rugby|cricket|tennis|boxing|golf|pga)\b', value):
         return None
@@ -154,8 +145,8 @@ def direct_links(page, base):
 
 
 def resolve(row):
-    address = row.get('embed_url') or row['url']
-    if row.get('provider') == 'StreamsCenter' and not row.get('embed_url'):
+    address = row['url']
+    if row.get('provider') == 'StreamsCenter':
         match = urlsplit(address).path.rsplit('/', 1)[-1]
         raw = request('https://streamcenter.st/api/stream/iframe/' + quote(match, safe=''))
         try:
@@ -227,68 +218,20 @@ def playable_stream(sources):
                      'of kies een andere uitzending. Er wordt niets aan je instellingen veranderd.')
 
 
-def hub_events(sport, profile, addon_path, refresh=False, language='nl'):
+def hub_events(sport, profile, addon_path, refresh=False):
     if sport not in SPORTS:
-        return {'results': [], 'status': 'Kies je sport. Nederlands staat vooraan; Engels en overige streams hebben een eigen tab.'}
+        return {'results': [], 'status': 'Kies hierboven Formule 1, Voetbal of Darts.'}
     rows, errors = events(sport, profile, refresh)
-    rows = language_rows(rows, profile, refresh)
-    counts = {code: sum(language_code(r.get('language')) == code for r in rows) for code in ('nl','en','other')}
-    rows = [r for r in rows if language_code(r.get('language')) == language]
-    art = SPORT_ART[sport]
+    art = ('f1', 'voetbal', 'darts')[SPORTS.index(sport)]
     results = []
     for row in rows:
         title = re.sub(r'\s*---\s*CH\s*\d+\s*$', '', row['title'], flags=re.I)
         channel = re.search(r'CH\s*(\d+)\s*$', row['title'], re.I)
-        results.append(dict(row, title=title, provider=row['provider'], source_caption=row['provider'] + (' | Kanaal ' + channel[1] if channel else '') + ' | ' + {'nl':'Nederlands','en':'Engels','other':'Overige / taal onbekend'}[language], krispijn_type='sport_event', krispijn_group=sport,
+        results.append(dict(row, title=title, provider=row['provider'] + (' | Kanaal ' + channel[1] if channel else ''), krispijn_type='sport_event', krispijn_group=sport,
                             poster_path=str(Path(addon_path) / 'resources/media/sports' / (art + '.png')),
                             overview=row['detail'] + '\nBron: ' + row['provider'] +
                             '\nBeschikbaarheid en beeldkwaliteit hangen af van de bron. Een vermelding betekent niet dat de stream al actief is.'))
-    label = {'nl':'Nederlands','en':'Engels','other':'Overige streams'}[language]
-    status = f'{sport} | {label} | {len(results)} uitzendingen' if results else f'{sport} | Geen uitzendingen onder {label}.'
-    status += ' | NL: {nl} · EN: {en} · Overige: {other}'.format(**counts)
-    if not results:status += ' Kies een andere taaltab. Onbekende talen staan bij Overige.'
+    status = f'{sport} | {len(results)} uitzendingen' if results else sport + ' | Nog geen uitzendingen gevonden. Probeer later opnieuw.'
     if errors:
         status += ' | Niet bereikbaar: ' + ', '.join(errors)
     return {'results': results, 'status': status}
-
-
-def language_code(value):
-    value = str(value or '').strip().lower()
-    if value in ('nl', 'nld', 'dut', 'dutch', 'nederlands'):return 'nl'
-    if value in ('en', 'eng', 'english', 'engels'):return 'en'
-    return 'other'
-
-
-def language_rows(rows, profile, refresh=False):
-    """Bronmetadata, nooit wedstrijdnamen. Maximaal 12 API-aanvragen, cache 2 minuten."""
-    import hashlib
-    target = Path(profile) / 'sport-languages'
-    target.mkdir(parents=True, exist_ok=True)
-    def enrich(row):
-        if row.get('provider') != 'StreamsCenter':return [row]
-        cache = target / (hashlib.sha256(row['url'].encode()).hexdigest() + '.json')
-        entries = None
-        if not refresh:
-            try:
-                saved = json.loads(cache.read_text())
-                if 0 <= time.time()-saved['time'] < 120:entries = saved['entries']
-            except (OSError, ValueError, KeyError, TypeError):pass
-        if entries is None:
-            try:
-                match = urlsplit(row['url']).path.rsplit('/',1)[-1]
-                entries = json.loads(request('https://streamcenter.st/api/stream/iframe/'+quote(match,safe=''), timeout=3))
-                if not isinstance(entries,list):return [row]
-                cache.write_text(json.dumps({'time':time.time(),'entries':entries}),encoding='utf-8')
-            except (SportError, OSError, ValueError):return [row]
-        result = []
-        for entry in entries:
-            if not isinstance(entry,dict):continue
-            address = entry.get('embedUrl','')
-            if not isinstance(address,str) or urlsplit(address).scheme not in ('http','https'):continue
-            result.append(dict(row, language=entry.get('language',''), embed_url=address))
-        return result or [row]
-    # Bounded work: uninspected events remain visible under Overige, never mislabeled.
-    selected = [i for i,r in enumerate(rows) if r.get('provider')=='StreamsCenter'][:12]
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        enriched = dict(zip(selected,pool.map(enrich,[rows[i] for i in selected])))
-    return [item for i,row in enumerate(rows) for item in enriched.get(i,[row])]

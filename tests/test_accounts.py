@@ -31,11 +31,12 @@ class Accounts(unittest.TestCase):
         self.progress = Mock()
         self.progress.iscanceled.return_value = False
         self.dialog = Mock()
+        self.dialog.select.return_value = 0
         self.monitor = Mock()
         self.monitor.abortRequested.return_value = False
         self.monitor.waitForAbort.side_effect = lambda seconds: (time.sleep(.001) or False)
         self.modules = {'xbmc': types.SimpleNamespace(Monitor=lambda: self.monitor, log=Mock(), LOGERROR=4),
-                        'xbmcgui': types.SimpleNamespace(DialogProgress=lambda: self.progress, Dialog=lambda: self.dialog),
+                        'xbmcgui': types.SimpleNamespace(DialogProgress=lambda: self.progress, Dialog=lambda: self.dialog, INPUT_ALPHANUM=0, ALPHANUM_HIDE_INPUT=2),
                         'xbmcaddon': types.SimpleNamespace(Addon=lambda _: self.addon)}
         self.patch = patch.dict('sys.modules', self.modules)
         self.patch.start()
@@ -133,6 +134,40 @@ class Accounts(unittest.TestCase):
             button = xml.find("./controls/control[@id='81']")
             self.assertEqual(button.get('type'), 'button')
             self.assertEqual(button.findtext('label'), '$INFO[Window.Property(account)]')
+
+    def test_personal_key_checked_before_storage(self):
+        self.dialog.input.return_value = ' personal-key '
+        with patch.object(accounts, 'request', return_value=dict(username='test', type='premium', premium=86400)) as request:
+            self.assertTrue(accounts.connect_key(self.addon))
+        request.assert_called_once_with('rest/1.0/user', token='personal-key')
+        self.assertEqual(self.addon.getSetting('rd.token'), 'personal-key')
+        self.assertEqual(self.addon.getSetting('rd.refresh'), '')
+        self.assertEqual(self.dialog.input.call_args.kwargs['option'], 2)
+        self.dialog.notification.assert_called_once()
+
+    def test_invalid_personal_key_keeps_previous_login(self):
+        self.addon.values = {'rd.token': 'old', 'rd.refresh': 'old-refresh'}
+        self.dialog.input.return_value = 'invalid'
+        with patch.object(accounts, 'request', side_effect=accounts.AccountError('Geweigerd')):
+            with self.assertRaises(accounts.AccountError):
+                accounts.connect_key(self.addon)
+        self.assertEqual(self.addon.values, {'rd.token': 'old', 'rd.refresh': 'old-refresh'})
+        self.progress.close.assert_called_once()
+        self.dialog.notification.assert_not_called()
+
+    def test_cancel_key_input_does_not_request_or_save(self):
+        self.dialog.input.return_value = ''
+        with patch.object(accounts, 'request') as request:
+            self.assertFalse(accounts.connect_key(self.addon))
+        request.assert_not_called()
+        self.assertEqual(self.addon.values, {})
+
+    def test_cancel_method_choice_does_not_connect(self):
+        self.dialog.select.return_value = -1
+        with patch.object(accounts, 'connect') as connect, patch.object(accounts, 'connect_key') as key:
+            accounts.manage()
+        connect.assert_not_called()
+        key.assert_not_called()
 
     def test_setting_write_failure_rolls_back(self):
         self.addon.values = {'rd.token': 'old', 'rd.refresh': 'old-refresh'}

@@ -89,7 +89,7 @@ class Sports(unittest.TestCase):
     def test_hub_keeps_stream_route_and_labels_no_live_status(self):
         row = dict(title='Germany vs Netherlands --- CH 1', detail='UEFA 20:45', sport='Voetbal', url='https://example.org/event', provider='FawaNews')
         with patch.object(sport, 'events', return_value=([row], [])):
-            data = sport.hub_events('Voetbal', Path('/tmp'), '/addon', language='other')
+            data = sport.hub_events('Voetbal', Path('/tmp'), '/addon')
         result = data['results'][0]
         self.assertEqual(result['url'], row['url'])
         self.assertEqual(result['title'], 'Germany vs Netherlands')

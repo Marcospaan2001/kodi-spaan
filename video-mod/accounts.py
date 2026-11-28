@@ -41,6 +41,8 @@ def request(path, data=None, token='', pending=False):
             return None
         if error.code == 429:
             message = 'Real-Debrid ontvangt te veel aanvragen. Wacht even en probeer opnieuw.'
+        elif body.get('error') == 'wrong_parameter':
+            message = 'Real-Debrid weigert de koppelcode voor deze toepassing (HTTP %s). Kies Persoonlijke API-sleutel gebruiken bij Instellen > Real-Debrid.' % error.code
         elif error.code in (401, 403):
             message = 'Real-Debrid weigert deze aanvraag (HTTP %s). Controleer je verbinding en probeer opnieuw. Je bestaande koppeling blijft bewaard.' % error.code
         else:
@@ -48,6 +50,8 @@ def request(path, data=None, token='', pending=False):
         raise AccountError(message) from None
     except (OSError, ValueError):
         raise AccountError('Real-Debrid is nu niet bereikbaar of gaf een ongeldig antwoord. Controleer internet en de datum en tijd van het apparaat. Je bestaande koppeling blijft bewaard.') from None
+    if pending and isinstance(result, dict) and result.get('error') in ('authorization_pending', 'bad_token'):
+        return None
     if not isinstance(result, dict) or result.get('error'):
         raise AccountError('Real-Debrid gaf geen geldig antwoord. Probeer opnieuw.')
     return result
@@ -171,7 +175,34 @@ def connect(addon):
         return False
     finally:
         progress.close()
+    xbmcgui.Dialog().notification('Real-Debrid', 'Account gekoppeld', time=5000)
     xbmcgui.Dialog().ok('Real-Debrid gekoppeld', user['username'] + '[CR]' + state)
+    return True
+
+
+def connect_key(addon):
+    """Controleer de persoonlijke sleutel vóór het vervangen van een koppeling."""
+    import xbmc, xbmcgui
+    dialog = xbmcgui.Dialog()
+    dialog.ok('Real-Debrid API-sleutel',
+              'Open https://real-debrid.com/apitoken terwijl je bent ingelogd. '
+              'Voer de persoonlijke sleutel in het volgende venster in. Bewaar deze privé.')
+    token = dialog.input('Persoonlijke Real-Debrid API-sleutel',
+                         type=xbmcgui.INPUT_ALPHANUM, option=xbmcgui.ALPHANUM_HIDE_INPUT).strip()
+    if not token:
+        return False
+    progress = xbmcgui.DialogProgress()
+    progress.create('Real-Debrid controleren', 'Persoonlijke sleutel controleren…')
+    try:
+        user, state = _await(lambda: verify(addon, token, persist=False), progress, xbmc.Monitor())
+        values = {'rd.token': token, 'rd.refresh': '', 'rd.secret': '', 'rd.client_id': '',
+                  'rd.account_id': user['username'], 'rd.enabled': 'true', 'rd.torrent.enabled': 'true',
+                  'krispijn.rd.state': state, 'krispijn.rd.checked': str(time.time())}
+        _store(addon, values)
+    finally:
+        progress.close()
+    dialog.notification('Real-Debrid', 'Account gekoppeld', time=5000)
+    dialog.ok('Real-Debrid gekoppeld', user['username'] + '[CR]' + state)
     return True
 
 
@@ -180,7 +211,9 @@ def manage():
     dialog = xbmcgui.Dialog()
     try:
         addon = xbmcaddon.Addon('plugin.video.krispijn')
-        choice = dialog.select('Real-Debrid', ['Koppeling controleren', 'Koppelen of opnieuw koppelen', 'Ontkoppelen']) if addon.getSetting('rd.token') else 1
+        choice = dialog.select('Real-Debrid', ['Koppeling controleren', 'Koppelen met code', 'Ontkoppelen', 'Persoonlijke API-sleutel gebruiken']) if addon.getSetting('rd.token') else dialog.select('Real-Debrid koppelen', ['Koppelen met code', 'Persoonlijke API-sleutel gebruiken'])
+        if not addon.getSetting('rd.token'):
+            choice = {0: 1, 1: 3}.get(choice, -1)
         if choice == 0:
             progress = xbmcgui.DialogProgress()
             progress.create('Real-Debrid controleren', 'Account controleren…')
@@ -192,6 +225,8 @@ def manage():
             dialog.ok('Real-Debrid gecontroleerd', user['username'] + '[CR]' + state)
         elif choice == 1:
             connect(addon)
+        elif choice == 3:
+            connect_key(addon)
         elif choice == 2 and dialog.yesno('Real-Debrid', 'Wil je deze koppeling verwijderen?'):
             values = {'rd.' + key: '' for key in ('token', 'refresh', 'secret', 'client_id', 'account_id')}
             values.update({'krispijn.rd.checked': '', 'krispijn.rd.state': ''})

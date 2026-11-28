@@ -38,11 +38,12 @@
       <left>350</left>
       <top>240</top>
       <width>1200</width>
-      <height>40</height>
+      <height>130</height>
+      <wrapmultiline>true</wrapmultiline>
       <font>font_main</font>
       <textcolor>ffffffff</textcolor>
-      <label>Trailer laden… Geen beeld? Controleer de YouTube-add-on.</label>
-      <visible>!Player.HasVideo</visible>
+      <label>$INFO[Window.Property(status)]</label>
+      <visible>!String.IsEmpty(Window.Property(status))</visible>
     </control>
     <control type="button" id="91">
       <left>550</left>

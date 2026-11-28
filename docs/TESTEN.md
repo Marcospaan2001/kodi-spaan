@@ -103,37 +103,26 @@ van het venster op het nieuwe Kodi 21-apparaat moeten nog worden bevestigd.
 - [ ] Sport blijft bereikbaar en bestaande sportuitzendingen openen zoals voorheen.
 - [ ] Films, series, zoeken en Real-Debrid koppelen blijven bereikbaar.
 
-## Rustige luxe, video 1.3.0 en Kodi 21-skin 1.1.2
 
-Werk beide add-ons bij en herstart Kodi. Filmavond opent direct met seizoensfilms.
-Het hoofdmenu staat bovenaan: Filmavond, Films, Series en Sport. Trending, Bioscoop,
-Genres en filters en Verder kijken staan in de tweede menurij. Zoeken en Instellen
-staan rechtsboven. Stop video blijft onderaan bereikbaar. De posterformaten blijven gelijk.
+## Herstel 1.3.1
 
-Per Kodi-sessie verschijnt één familieportret; de volgende start kiest het volgende.
-Er is geen diavoorstelling of extra netwerkaanvraag voor de portretten. De Kodi 22-skin
-blijft ongewijzigd. De instelling om Filmavond als startscherm te gebruiken wordt
-eenmalig ingeschakeld; latere eigen keuzes blijven behouden.
+45 automatische controles zijn geslaagd. Nieuwe controles dekken afgeschermde
+API-sleutelinvoer, accountcontrole vóór opslag, behoud van oude gegevens bij een
+ongeldige sleutel, annuleren, de teruggezette navigatie en familieportretten,
+asynchroon trailerstarten, foutmeldingen, timeout en laat starten na sluiten.
+Dit bewijst geen afspeelbeeld of geslaagde accountkoppeling op de Shield.
 
-Sport biedt Voetbal, Formule 1, Darts, Boksen / kickboksen, MMA / UFC, Wielrennen,
-Tennis en Schaatsen. Nederlands is de standaardtab; Engels en Overige streams
-hebben aparte knoppen. Alleen expliciete taalmetadata bepaalt de tab. Ontbrekende
-taalinformatie staat bij Overige, ook bij een Nederlandse wedstrijd. Er is geen
-garantie dat Nederlandse streams beschikbaar zijn. De aantallen staan in het overzicht.
+- [ ] Werk Krispijn Video bij naar 1.3.1 en de Kodi 21-skin naar 1.1.3.
+- [ ] Herstart Kodi en controleer het vorige zijmenu en alle zeven portretten.
+- [ ] Open Sport en controleer de vorige drie tegels.
+- [ ] Test de Real-Debrid-codeaanvraag en noteer de zichtbare fout bij weigering.
+- [ ] Koppel via de persoonlijke API-sleutel en controleer de accountbevestiging.
+- [ ] Annuleer koppelen en controleer of een eerdere koppeling behouden blijft.
+- [ ] Start een trailer, controleer beeld en geluid en sluit met Terug.
+- [ ] Sluit tijdens het laden en controleer of de trailer daarna gestopt blijft.
+- [ ] Bij een YouTube-fout blijft uitleg zichtbaar en kun je terug naar de hub.
 
-Taalmetadata wordt alleen bij de gekozen sport opgehaald en twee minuten bewaard.
-Per overzicht worden maximaal twaalf evenementen nader onderzocht, met vier
-aanvragen tegelijk en drie seconden timeout. Overige evenementen blijven bij
-Overige zichtbaar. Uitzendingen worden niet zonder controle als live aangemerkt.
-
-Controleer op de Shield de menubediening, stoppen van video, één portret per start,
-het onthouden van een gekozen sporttaal en afspelen van een bron in die taal.
-
-Bouwcontrole: 41 automatische controles geslaagd, inclusief bronclassificatie,
-taalfiltering, behoud van het gekozen streamadres, taalcache en portretwisseling.
-De afhankelijkheidscontrole is geslaagd en de Kodi 22-zip is byte voor byte gelijk.
-Bij de live broncontrole waren er 0 Nederlands gemarkeerde, 5 Engelse en 4 overige
-voetbalstreams. Ophalen inclusief taalmetadata duurde hier 2,67 seconden;
-wisselen van taaltab gebruikte daarna de cache. Dit is geen snelheidsmeting op
-de Shield en geen bevestiging dat de betreffende uitzendingen al afspeelden.
-De nieuwe schermen en afstandsbediening moeten nog op de Shield worden beoordeeld.
+Zonder beeld op de Shield is een kodi.log van één trailerpoging nodig om de
+YouTube-resolver, InputStream en Android-weergave afzonderlijk te onderzoeken.
+De koppelcodeaanvraag is ook vanuit deze omgeving geweigerd. De oorzaak daarvan
+is met alleen deze HTTP 403 niet vastgesteld.
