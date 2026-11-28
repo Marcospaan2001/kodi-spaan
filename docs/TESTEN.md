@@ -2,7 +2,7 @@
 
 ## Op de Shield
 
-- [ ] Werk repository 1.0.23, video 1.3.3 en skin Kodi 21 1.1.3 bij; herstart Kodi.
+- [ ] Werk repository 1.0.23, video 1.3.4 en skin Kodi 21 1.1.3 bij; herstart Kodi.
 - [ ] Open Krispijn Video: de eigen interface verschijnt direct.
 - [ ] Wissel snel tussen Trending, Actie en Sciencefiction. Een laat antwoord mag nooit de nieuwere keuze vervangen.
 - [ ] Open dezelfde categorie opnieuw. Eerder geladen titels komen uit de cache.
@@ -160,3 +160,7 @@ dat alleen een videovlag de laadcontrole niet voortijdig beëindigt en dat een
 afspeelfout zijn eigen foutmelding behoudt. De URL-parameters zijn gecontroleerd
 tegen de officiële YouTube 7.4.4-broncode. Die controle bevestigt de aanroep,
 niet de bereikbaarheid of daadwerkelijke decodering van een YouTube-video.
+
+## Zoektijd bij films en series vanaf 1.3.4
+
+Zoek twee keer naar streams voor dezelfde titel. Vergelijk in kodi.log de regels met `Krispijn zoektijd`. Die tonen de tijd voor voorbereiden, bronnen zoeken en beschikbaarheid controleren als de betreffende stap wordt uitgevoerd. Noteer ook wanneer de keuzelijst op de Shield verschijnt.

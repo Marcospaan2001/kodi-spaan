@@ -5,7 +5,7 @@
 1. Controleer Kodi 21.2 onder Instellingen > Systeeminfo.
 2. Voeg in Bestandsbeheer de bron `https://marcospaan2001.github.io/kodi-spaan/` toe met de naam `spaan`.
 3. Kies Add-ons > Installeren vanuit zip-bestand > spaan > `repository.spaan-1.0.23.zip`.
-4. Installeer vanuit Spaan Repository de video-add-on **Krispijn Video 1.3.3**.
+4. Installeer vanuit Spaan Repository de video-add-on **Krispijn Video 1.3.4**.
 5. Installeer voor de rest van Kodi **Familie Krispijn (Kodi 21) 1.1.3** onder Uiterlijk > Skin.
 6. Open Krispijn Video. De eigen interface opent direct, ook wanneer je een andere Kodi-skin gebruikt.
 7. Open Instellen > Real-Debrid en koppel je account. De add-on controleert het account en toont de uitslag. Een opgeslagen koppeling en een gecontroleerd actief abonnement zijn verschillende statussen.

@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM_ID = 'plugin.video.pov'
 ADDON_ID = 'plugin.video.krispijn'
-VERSION = '1.3.3'
+VERSION = '1.3.4'
 URL = 'https://raw.githubusercontent.com/kodifitzwell/repo/2c8390c6e65213853a862a00044597946b946132/plugin.video.pov/plugin.video.pov-6.11.03.zip'
 SHA256 = '9ac93ad045910774503cbfeeb45b63bbd9b23837c9e76749885076c9b11edfba'
 
@@ -59,6 +59,7 @@ def make_pov():
                 )
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(content)
+    shutil.copyfile(ROOT / 'video-mod/debrid_cache.py', folder / 'resources/lib/caches/debrid_cache.py')
     rd_path = folder / 'resources/lib/indexers/realdebrid_api.py'
     rd_text = rd_path.read_text(encoding='utf-8')
     old = '\tdef refresh_token(self):\n\t\ttry:'
@@ -139,6 +140,21 @@ def make_pov():
     shutil.copyfile(ROOT / 'video-mod/service.py', folder / 'resources/lib/service.py')
     source_path = folder / 'resources/lib/modules/sources.py'
     source_text = source_path.read_text(encoding='utf-8')
+    for start, end, label in (
+        ('self.config_loader.apply(self, params)', 'results = self.get_sources()', 'Voorbereiden'),
+        ('for provider, module, *pack in self.external_providers:', 'self.sources.extend(self.process_duplicates(total_results))', 'Bronnen zoeken'),
+        ("torrent_sources = [i for i in self.sources if 'torrent' in i['source']]", 'for name, hashes in ((fut.name, fut.result()) for fut in threads):', 'Beschikbaarheid controleren'),
+    ):
+        for marker, line in ((start, 'stage_start = time.monotonic()'),
+                             (end, f"kodi_utils.logger('Krispijn zoektijd', '{label}: %.2f s' % (time.monotonic() - stage_start))")):
+            lines = source_text.splitlines(keepends=True)
+            hits = [i for i, value in enumerate(lines) if value.strip() == marker]
+            if len(hits) != 1:
+                raise ValueError('Onverwacht meetpunt voor zoektijd: ' + marker)
+            index = hits[0]
+            indent = lines[index][:len(lines[index]) - len(lines[index].lstrip())]
+            lines.insert(index, indent + line + '\n')
+            source_text = ''.join(lines)
     old = '\t\tnotification(32573)'
     if source_text.count(old) != 1:
         raise ValueError('Onverwacht geen-bronnenpad')
@@ -184,7 +200,7 @@ def make_pov():
     shutil.copyfile(ROOT / 'video-mod/SPORT-LICENSE.txt', folder / 'SPORT-LICENSE.txt')
     shutil.copyfile(ROOT / 'video-mod/SPORT-SOURCES.md', folder / 'SPORT-SOURCES.md')
     (folder / 'FORK.md').write_text(
-        '# Krispijn Video 1.3.3\n\nGebaseerd op POV 6.11.03 van kodifitzwell, GPL-3.0.\n'
+        '# Krispijn Video 1.3.4\n\nGebaseerd op POV 6.11.03 van kodifitzwell, GPL-3.0.\n'
         'Broncode: https://github.com/Marcospaan2001/kodi-spaan\n'
         'Bouw: tools/make_pov.py, aanpassingen: video-mod/.\n'
         'Eigen addon-id, Nederlands startmenu, beperkte lokale opstartservice,\n'
@@ -196,7 +212,7 @@ def make_pov():
         ast.parse(file.read_text(encoding='utf-8-sig'), filename=str(file))
     for file in folder.rglob('*.xml'):
         ET.parse(file)
-    print('  Krispijn Video 1.3.3 op basis van POV 6.11.03, bron-SHA256 akkoord')
+    print('  Krispijn Video 1.3.4 op basis van POV 6.11.03, bron-SHA256 akkoord')
     return folder
 
 
