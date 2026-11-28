@@ -41,7 +41,9 @@ def launch(params=None):
             self.condition=threading.Condition(); self.pending=None
             self.rows=[]; self.section='home'; self.query=''; self.page=1; self.pages=1
             self.groups={};self.active_list=60;self.focus_results=False; self.extra={}; self.history=[]; self.artist=saved_art; self.started=False
-            self.positions={};self.detail_key=None;self.last_sport=''
+            self.positions={}
+            self.detail_key=None
+            self.last_sport=''
 
         def onInit(self):
             if self.started:return
@@ -294,9 +296,6 @@ def launch(params=None):
                 apply()
             except (OSError,ValueError,RuntimeError,AttributeError):
                 xbmcgui.Dialog().notification('Trailers','YouTube-profiel kon niet worden ingesteld; zie Instellen.',time=5000)
-            if xbmc.Player().isPlayingVideo():
-                if not xbmcgui.Dialog().yesno('Trailer bekijken','De huidige video wordt gestopt. Trailer starten?'):return
-                xbmc.Player().stop()
             progress=xbmcgui.DialogProgress()
             progress.create('Trailer','Trailer ophalen…')
             result={}
@@ -309,12 +308,17 @@ def launch(params=None):
             monitor=xbmc.Monitor()
             while task.is_alive():
                 if progress.iscanceled() or monitor.waitForAbort(.1):progress.close();return
+            cancelled=progress.iscanceled() or monitor.abortRequested()
             progress.close()
+            if cancelled:return
             if result.get('error'):
                 xbmcgui.Dialog().ok('Trailer','De trailerinformatie is tijdelijk niet beschikbaar.');return
             video=result.get('video')
             if not video:
                 xbmcgui.Dialog().ok('Trailer','Voor deze titel is geen trailer beschikbaar.');return
+            if xbmc.Player().isPlayingVideo():
+                if not xbmcgui.Dialog().yesno('Trailer bekijken','De huidige video wordt gestopt. Trailer starten?'):return
+                xbmc.Player().stop()
             filename='Krispijn-Trailer-Fuse.xml' if xbmc.getSkinDir().startswith('skin.arctic.fuse.') else 'Krispijn-Trailer.xml'
             preview=Trailer(filename,addon.getAddonInfo('path'),'Default','1080i',video=video)
             preview.doModal()
@@ -361,7 +365,10 @@ def launch(params=None):
 
     class Trailer(xbmcgui.WindowXML):
         def __init__(self,*args,**kwargs):
-            self.video=kwargs.pop('video');self.started=False;self.stopped=threading.Event()
+            self.video=kwargs.pop('video')
+            self.started=False
+            self.stopped=threading.Event()
+            self.playback_ready=threading.Event()
             super().__init__(*args,**kwargs)
         def onInit(self):
             if self.started:return
@@ -379,7 +386,7 @@ def launch(params=None):
             monitor = xbmc.Monitor()
             deadline = time.monotonic() + 45
             while not self.stopped.is_set() and not monitor.abortRequested():
-                if self.player.isPlayingVideo():
+                if self.playback_ready.is_set():
                     return
                 if time.monotonic() >= deadline:
                     self.setProperty('status', 'YouTube is niet gestart. Sluit de trailer en controleer YouTube via Instellen.')
@@ -402,16 +409,24 @@ def launch(params=None):
             super().__init__()
             self.preview = preview
         def onAVStarted(self):
+            self.preview.playback_ready.set()
             if self.preview.stopped.is_set():
                 self.stop()
             else:
                 self.preview.setProperty('status', '')
         def onPlayBackError(self):
+            self.preview.playback_ready.set()
             if not self.preview.stopped.is_set():
                 self.preview.setProperty('status', 'YouTube kon de trailer niet afspelen. Open YouTube via Instellen voor de foutmelding.')
         def onPlayBackEnded(self):
+            self.preview.playback_ready.set()
             if not self.preview.stopped.is_set():
                 self.preview.setProperty('status', 'Trailer afgelopen. Kies Trailer sluiten om terug te gaan.')
+
+        def onPlayBackStopped(self):
+            self.preview.playback_ready.set()
+            if not self.preview.stopped.is_set():
+                self.preview.setProperty('status', 'Trailer gestopt. Kies Trailer sluiten om terug te gaan.')
 
     try:
         migrate(addon)

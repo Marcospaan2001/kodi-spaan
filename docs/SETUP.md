@@ -356,3 +356,9 @@ Real-Debrid behoudt beide koppelmethoden uit 1.3.1. De melding bij een geweigerd
 codeaanvraag en de persoonlijke API-sleutel blijven beschikbaar. De trailer gebruikt
 het aangepaste videovenster met zichtbare voortgang en foutmeldingen.
 Een persoonlijke accountkoppeling en de weergave op de Shield zijn nog niet bevestigd.
+
+
+Een huidige film wordt bij een trailerpoging pas na het vinden van een trailer
+en je bevestiging gestopt. Annuleren van het ophalen stopt de huidige film niet.
+De laadmelding blijft staan tot Kodi de echte afspeelstart meldt. Een fout of
+het uitblijven van die start geeft uitleg in hetzelfde kleine trailervenster.

@@ -34,7 +34,7 @@ class Trailers(unittest.TestCase):
     def setUp(self):
         source = ast.parse((ROOT / 'video-mod/experience.py').read_text())
         launch = next(node for node in source.body if isinstance(node, ast.FunctionDef) and node.name == 'launch')
-        definitions = [node for node in launch.body if isinstance(node, ast.ClassDef) and node.name in ('Trailer', 'TrailerPlayer')]
+        definitions = [node for node in launch.body if isinstance(node, ast.ClassDef) and node.name in ('Cinema', 'Trailer', 'TrailerPlayer')]
         self.xbmc = types.SimpleNamespace(Player=Player, executebuiltin=Mock(), Monitor=Mock())
         self.namespace = dict(xbmc=self.xbmc, xbmcgui=types.SimpleNamespace(WindowXML=Window),
                               threading=threading, time=types.SimpleNamespace(monotonic=Mock()), urlencode=urlencode)
@@ -73,6 +73,54 @@ class Trailers(unittest.TestCase):
         self.namespace['time'].monotonic.side_effect = [0, 46]
         self.preview.watch_start()
         self.assertIn('controleer YouTube', self.preview.properties['status'])
+
+    def test_video_flag_alone_is_not_treated_as_rendered_video(self):
+        self.preview.player.isPlayingVideo = lambda: True
+        self.xbmc.Monitor.return_value.abortRequested.return_value = False
+        self.namespace['time'].monotonic.side_effect = [0, 46]
+        self.preview.watch_start()
+        self.assertIn('controleer YouTube', self.preview.properties['status'])
+
+    def test_error_stops_watchdog_without_overwriting_error(self):
+        self.preview.player.onPlayBackError()
+        self.xbmc.Monitor.return_value.abortRequested.return_value = False
+        self.namespace['time'].monotonic.return_value = 100
+        self.preview.watch_start()
+        self.assertIn('niet afspelen', self.preview.properties['status'])
+
+    def trailer_lookup(self, video, cancelled=False):
+        cinema = object.__new__(self.namespace['Cinema'])
+        cinema.selected = Mock(return_value={'id': 7, 'krispijn_type': 'movie'})
+        cinema.catalogue = types.SimpleNamespace(trailer=Mock(return_value=video))
+        progress = Mock()
+        progress.iscanceled.return_value = cancelled
+        dialog = Mock()
+        player = Mock()
+        player.isPlayingVideo.return_value = True
+        self.xbmc.getCondVisibility = Mock(return_value=True)
+        self.xbmc.Monitor.return_value.abortRequested.return_value = False
+        self.xbmc.Monitor.return_value.waitForAbort.return_value = False
+        self.namespace['xbmcgui'].DialogProgress = lambda: progress
+        self.namespace['xbmcgui'].Dialog = lambda: dialog
+        setup = types.SimpleNamespace(apply=Mock())
+        with patch.dict('sys.modules', {'modules.krispijn_trailer_setup': setup}), patch.object(self.xbmc, 'Player', return_value=player):
+            cinema.show_trailer()
+        return player, dialog, progress
+
+    def test_missing_trailer_does_not_stop_existing_movie(self):
+        player, dialog, progress = self.trailer_lookup(None)
+        player.stop.assert_not_called()
+        dialog.yesno.assert_not_called()
+        self.assertIn('geen trailer', dialog.ok.call_args.args[1])
+        progress.close.assert_called_once()
+
+    def test_cancelled_lookup_does_not_open_or_stop_video(self):
+        self.xbmc.executebuiltin.reset_mock()
+        player, dialog, progress = self.trailer_lookup({'key': 'trailer-id'}, cancelled=True)
+        player.stop.assert_not_called()
+        dialog.yesno.assert_not_called()
+        self.xbmc.executebuiltin.assert_not_called()
+        progress.close.assert_called_once()
 
     def test_restored_sidebar_has_reachable_controls_and_family(self):
         for name in ('Krispijn.xml', 'Krispijn-Fuse.xml'):

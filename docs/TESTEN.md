@@ -130,7 +130,7 @@ is met alleen deze HTTP 403 niet vastgesteld.
 
 ## Gebruiksgemak en snelheid 1.3.2
 
-54 automatische controles slagen. De aanvullende controles dekken geannuleerde
+58 automatische controles slagen. De aanvullende controles dekken geannuleerde
 catalogusaanvragen, een nieuw overzicht terwijl een eerdere aanvraag nog loopt,
 ongeldige cachegegevens, een verkeerde klok, onvoldoende schrijfruimte voor de
 cataloguscache, alternatieve sportkanalen, annuleren bij een gelijktijdig antwoord,
@@ -152,3 +152,11 @@ Er wordt geen geslaagde runtime- of Shield-test geclaimd voor deze update.
 - [ ] Annuleer het starten van een sportstream en controleer dat niets later begint.
 - [ ] Controleer tijdens een echt evenement of een alternatief kanaal afspeelt.
 - [ ] Controleer Real-Debrid en trailers op de Shield volgens de vorige checklist.
+
+
+De extra trailercontroles bewijzen dat een ontbrekende trailer de huidige film
+niet stopt, dat annuleren na een gelijktijdig antwoord geen trailer start,
+dat alleen een videovlag de laadcontrole niet voortijdig beëindigt en dat een
+afspeelfout zijn eigen foutmelding behoudt. De URL-parameters zijn gecontroleerd
+tegen de officiële YouTube 7.4.4-broncode. Die controle bevestigt de aanroep,
+niet de bereikbaarheid of daadwerkelijke decodering van een YouTube-video.
