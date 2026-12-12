@@ -59,3 +59,18 @@ class Reliability(unittest.TestCase):
   master='#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1000,RESOLUTION=1280x720\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=3000,RESOLUTION=1920x1080\nhigh.m3u8\n'
   with patch.object(sports,'urlopen',side_effect=[response(master,'https://e/master.m3u8'),OSError('offline'),response('#EXTM3U\n#EXTINF:5,\ns.ts\n','https://e/low.m3u8')]):result=sports.playable_stream([dict(url='https://e/master.m3u8')])
   self.assertEqual(result['url'],'https://e/low.m3u8');self.assertIn('720p',result['quality'])
+
+
+class SportCache(unittest.TestCase):
+ def test_partial_cached_row_does_not_break_hub(self):
+  import json,time
+  with tempfile.TemporaryDirectory() as tmp:
+   Path(tmp,'sports-events.json').write_text(json.dumps({'time':time.time(),'rows':[{'sport':'Voetbal','title':'broken'}],'errors':[]}))
+   with patch.object(sports,'request') as req:
+    data=sports.hub_events('Voetbal',Path(tmp),'/addon')
+   self.assertEqual(data['results'],[]);req.assert_not_called()
+ def test_changed_provider_page_keeps_other_provider(self):
+  row=dict(sport='Voetbal',title='Match',detail='League',url='https://e/match',provider='StreamsCenter')
+  with tempfile.TemporaryDirectory() as tmp,patch.object(sports,'request',return_value='page'),patch.object(sports,'parse_fawa',side_effect=TypeError('changed markup')),patch.object(sports,'parse_center',return_value=[row]):
+   rows,errors=sports.events('Voetbal',Path(tmp))
+  self.assertEqual(rows,[row]);self.assertEqual(errors,['FawaNews'])

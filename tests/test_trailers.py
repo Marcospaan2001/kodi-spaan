@@ -15,6 +15,9 @@ class Window:
     def __init__(self, *args, **kwargs):
         self.properties = {}
         self.closed = False
+    def show(self):
+        self.onInit()
+    def getFocusId(self):return 74
     def setProperty(self, key, value):
         self.properties[key] = value
     def setFocusId(self, control):
@@ -36,12 +39,32 @@ class Trailers(unittest.TestCase):
         launch = next(node for node in source.body if isinstance(node, ast.FunctionDef) and node.name == 'launch')
         definitions = [node for node in launch.body if isinstance(node, ast.ClassDef) and node.name in ('Cinema', 'Trailer', 'TrailerPlayer')]
         self.xbmc = types.SimpleNamespace(Player=Player, executebuiltin=Mock(), Monitor=Mock())
-        self.namespace = dict(xbmc=self.xbmc, xbmcgui=types.SimpleNamespace(WindowXML=Window),
+        self.namespace = dict(xbmc=self.xbmc, xbmcgui=types.SimpleNamespace(WindowXML=Window,getCurrentWindowId=lambda:13000,getCurrentWindowDialogId=lambda:9999),
                               threading=threading, time=types.SimpleNamespace(monotonic=Mock()), urlencode=urlencode)
         exec(compile(ast.Module(body=definitions, type_ignores=[]), 'trailer-classes', 'exec'), self.namespace)
         self.preview = self.namespace['Trailer'](video={'key': 'trailer-id', 'name': 'Trailer'})
         with patch.object(threading, 'Thread'):
             self.preview.onInit()
+
+    def test_initialisation_does_not_start_youtube(self):
+        self.xbmc.executebuiltin.assert_not_called()
+
+    def test_owning_loop_starts_and_stops_player(self):
+        monitor=self.xbmc.Monitor.return_value
+        monitor.abortRequested.return_value=False
+        monitor.waitForAbort.side_effect=[False,True]
+        self.namespace['time'].monotonic.return_value=0
+        self.preview.run()
+        self.assertTrue(self.preview.closed)
+        self.preview.player.stop.assert_called_once()
+        self.assertTrue(self.xbmc.executebuiltin.call_args.args[0].startswith('PlayMedia('))
+
+    def test_close_only_signals_and_late_start_is_queued(self):
+        self.preview.close();self.preview.close()
+        self.assertTrue(self.preview.stopped.is_set())
+        self.preview.player.stop.assert_not_called()
+        self.preview.player.onAVStarted()
+        self.xbmc.executebuiltin.assert_called_with('PlayerControl(Stop)')
 
     def test_callbacks_do_not_touch_native_window(self):
         self.preview.setProperty = Mock()
@@ -50,20 +73,7 @@ class Trailers(unittest.TestCase):
         self.preview.flush_status()
         self.preview.setProperty.assert_called_once()
 
-    def test_close_before_oninit_and_duplicate_close_are_safe(self):
-        preview = self.namespace['Trailer'](video={'key':'fixture'})
-        preview.close()
-        preview.close()
-        preview.player.stop.assert_called_once()
-        self.assertTrue(preview.closed)
 
-    def test_player_is_scheduled_after_window_initialisation(self):
-        self.assertIsInstance(self.preview, Window)
-        command, = self.xbmc.executebuiltin.call_args.args
-        self.assertTrue(command.startswith('PlayMedia(plugin://plugin.video.youtube/play/?'))
-        self.assertTrue(command.endswith(',1)'))
-        self.preview.onInit()
-        self.xbmc.executebuiltin.assert_called_once()
 
     def test_failure_and_end_are_visible(self):
         self.preview.player.onPlayBackError()
@@ -73,38 +83,14 @@ class Trailers(unittest.TestCase):
         self.preview.flush_status()
         self.assertIn('afgelopen', self.preview.properties['status'])
 
-    def test_close_stops_late_playback(self):
-        self.preview.close()
-        self.assertTrue(self.preview.closed)
-        self.assertTrue(self.preview.stopped.is_set())
-        self.preview.player.onAVStarted()
-        self.assertEqual(self.preview.player.stop.call_count, 1)
-        self.xbmc.executebuiltin.assert_called_with('PlayerControl(Stop)')
 
     def test_success_clears_loading(self):
         self.preview.player.onAVStarted()
         self.preview.flush_status()
         self.assertEqual(self.preview.properties['status'], '')
 
-    def test_timeout_provides_actionable_feedback(self):
-        self.xbmc.Monitor.return_value.abortRequested.return_value = False
-        self.namespace['time'].monotonic.side_effect = [0, 46]
-        self.preview.watch_start()
-        self.assertIn('controleer YouTube', self.preview.properties['status'])
 
-    def test_video_flag_alone_is_not_treated_as_rendered_video(self):
-        self.preview.player.isPlayingVideo = lambda: True
-        self.xbmc.Monitor.return_value.abortRequested.return_value = False
-        self.namespace['time'].monotonic.side_effect = [0, 46]
-        self.preview.watch_start()
-        self.assertIn('controleer YouTube', self.preview.properties['status'])
 
-    def test_error_stops_watchdog_without_overwriting_error(self):
-        self.preview.player.onPlayBackError()
-        self.xbmc.Monitor.return_value.abortRequested.return_value = False
-        self.namespace['time'].monotonic.return_value = 100
-        self.preview.flush_status()
-        self.assertIn('niet afspelen', self.preview.properties['status'])
 
     def trailer_lookup(self, video, cancelled=False):
         cinema = object.__new__(self.namespace['Cinema'])
@@ -139,6 +125,19 @@ class Trailers(unittest.TestCase):
         dialog.yesno.assert_not_called()
         self.xbmc.executebuiltin.assert_not_called()
         progress.close.assert_called_once()
+
+    def test_sport_details_do_not_require_a_native_selected_item(self):
+        cinema=object.__new__(self.namespace['Cinema'])
+        cinema.section='sports';cinema.detail_key=None
+        cinema.getFocusId=Mock(return_value=63)
+        cinema.setProperty=Mock()
+        cinema.selected=Mock(return_value={'krispijn_type':'sport_event','title':'Event','poster_path':'/addon/sport.png'})
+        image=Mock()
+        image.getSelectedItem.side_effect=RuntimeError('Native list not ready')
+        cinema.getControl=Mock(return_value=image)
+        cinema.focus_details()
+        image.getSelectedItem.assert_not_called()
+        image.setImage.assert_called_with('/addon/sport.png')
 
     def test_restored_sidebar_has_reachable_controls_and_family(self):
         for name in ('Krispijn.xml', 'Krispijn-Fuse.xml'):

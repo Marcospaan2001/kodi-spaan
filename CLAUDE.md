@@ -252,3 +252,19 @@ De kleine trailerspeler en bestaande indeling blijven behouden. De speler bestaa
 nu al vóór het openen van het venster. Herhaald of vroeg sluiten is veilig.
 Afspeelcallbacks sturen alleen status door en wijzigen geen vensterobjecten direct.
 De statuswerker stopt bij sluiten; een late start wordt via Kodi gestopt.
+
+## Trailer-overgang en Sport, video 1.3.6
+
+Het trailervenster wordt nu pas geopend nadat de klikafhandeling van de hub is
+teruggekeerd. De hub bewaart de gekozen film en focus. De eigenaar van het
+trailervenster regelt starten, status en sluiten, zonder een GUI-slot te delen
+met afspeelcallbacks. Als YouTube de focus verplaatst, keert het kleine venster
+terug zodra video speelt en er geen dialoog actief is. Sluiten brengt de hub terug.
+
+Sportdetails gebruiken de opgehaalde metadata direct, zonder te wachten op een
+geselecteerd native Kodi-lijstitem. Onvolledige cacheregels worden genegeerd.
+Een onverwacht gewijzigde bronpagina verhindert de resultaten van een andere
+bron niet. Foutlogs bevatten fouttype en bestandslocaties, geen tokens of bron-URLs.
+
+Werk Krispijn Video bij naar 1.3.6 en herstart Kodi. Controleer een trailer en
+open daarna Sport > Voetbal > Vernieuwen. De bestaande indeling blijft behouden.

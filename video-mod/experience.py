@@ -23,6 +23,7 @@ def launch(params=None):
     import xbmc,xbmcgui,xbmcaddon,xbmcvfs
     from modules.krispijn_catalogue import from_kodi, CatalogueError, seasonal_selection
     from modules.krispijn_accounts import offline_status, manage as manage_accounts
+    from modules.krispijn_sport_sources import SportError
     from modules.krispijn_playback_setup import migrate
     addon=xbmcaddon.Addon('plugin.video.krispijn')
     marker=xbmcgui.Window(10000)
@@ -44,9 +45,15 @@ def launch(params=None):
             self.positions={}
             self.detail_key=None
             self.last_sport=''
+            self.trailer_video=None
+            self.return_focus=50
+            self.suspended=False
 
         def onInit(self):
-            if self.started:return
+            self.suspended=False
+            if self.started:
+                self.setFocusId(self.return_focus)
+                return
             self.started=True
             nav=self.getControl(50)
             for key,title in NAV: nav.addItem(xbmcgui.ListItem(label=title))
@@ -122,8 +129,10 @@ def launch(params=None):
                 except Exception as error:
                     if self.closed or gen!=self.generation:continue
                     self.setProperty('loading','')
-                    self.setProperty('status',str(error) if isinstance(error,CatalogueError) else 'Dit overzicht kon niet laden. Kies Opnieuw.')
-                    xbmc.log('Krispijn catalogus: '+type(error).__name__,xbmc.LOGERROR)
+                    self.setProperty('status',str(error) if isinstance(error,(CatalogueError,SportError)) else 'Dit overzicht kon niet laden. Kies Opnieuw.')
+                    import traceback
+                    location=' > '.join(os.path.basename(f.filename)+':'+str(f.lineno) for f in traceback.extract_tb(error.__traceback__))
+                    xbmc.log('Krispijn catalogus: '+type(error).__name__+' '+location,xbmc.LOGERROR)
 
         def present(self,data,section,page,cid=60):
             self.groups[cid]=data['results']
@@ -196,6 +205,7 @@ def launch(params=None):
             self.focus_details()
 
         def focus_details(self):
+            if getattr(self,'suspended',False):return
             if self.getFocusId() in (60,62,63):self.active_list=self.getFocusId()
             welcoming=self.section=='home' and self.getFocusId()==50
             self.setProperty('welcome','true' if welcoming else '')
@@ -216,7 +226,9 @@ def launch(params=None):
             year=(row.get('release_date') or row.get('first_air_date') or row.get('air_date') or '')[:4]
             score=f"TMDb {float(row.get('vote_average') or 0):.1f}" if row.get('vote_average') else ''
             self.setProperty('detail','  •  '.join(x for x in [row.get('krispijn_group',''),f"{int(row['krispijn_progress'])}% bekeken" if row.get('krispijn_progress') else '',year,score] if x))
-            self.getControl(201).setImage(self.getControl(self.active_list).getSelectedItem().getArt('poster'))
+            poster=row.get('poster_path') or row.get('still_path') or ''
+            if poster.startswith('/') and row['krispijn_type']!='sport_event':poster='https://image.tmdb.org/t/p/w342'+poster
+            self.getControl(201).setImage(poster or 'DefaultVideo.png')
 
         def onAction(self,action):
             if action.getId() in (9,10,92,216,247):
@@ -319,10 +331,12 @@ def launch(params=None):
             if xbmc.Player().isPlayingVideo():
                 if not xbmcgui.Dialog().yesno('Trailer bekijken','De huidige video wordt gestopt. Trailer starten?'):return
                 xbmc.Player().stop()
-            filename='Krispijn-Trailer-Fuse.xml' if xbmc.getSkinDir().startswith('skin.arctic.fuse.') else 'Krispijn-Trailer.xml'
-            preview=Trailer(filename,addon.getAddonInfo('path'),'Default','1080i',video=video)
-            preview.doModal()
-            del preview
+            # Return from the hub callback before opening another native window.
+            self.trailer_video=video
+            self.suspended=True
+            self.generation+=1
+            self.return_focus=self.getFocusId()
+            super().close()
 
         def filters(self):
             dialog=xbmcgui.Dialog();choice=dialog.select('Wat wil je zien?',['Films','Series'])
@@ -369,52 +383,58 @@ def launch(params=None):
             self.started=False
             self.stopped=threading.Event()
             self.playback_ready=threading.Event()
-            super().__init__(*args,**kwargs)
-            self.ui_lock=threading.RLock()
             self.pending_status=None
+            super().__init__(*args,**kwargs)
             self.player=TrailerPlayer(self)
         def onInit(self):
-            if self.started or self.stopped.is_set():return
+            self.window_id=xbmcgui.getCurrentWindowId()
             self.started=True
             self.setProperty('title',self.video.get('name','Trailer'))
             self.setFocusId(91)
-            url='plugin://plugin.video.youtube/play/?'+urlencode({'video_id':self.video['key'],'audio_only':'false','ask_for_quality':'false'})
-            self.setProperty('status', 'Trailer wordt via YouTube opgehaald…')
-            # PlayMedia plant de resolver buiten onInit, zodat het videovenster
-            # eerst kan worden getekend en YouTube zijn eigen dialogen kan openen.
-            xbmc.executebuiltin('PlayMedia(' + url + ',1)')
-            threading.Thread(target=self.watch_start, daemon=True).start()
+            self.setProperty('status',self.pending_status or 'Trailer wordt via YouTube opgehaald…')
         def flush_status(self):
-            with self.ui_lock:
-                if self.stopped.is_set():return
-                if self.pending_status is not None:
-                    message=self.pending_status
-                    self.pending_status=None
-                    self.setProperty('status',message)
-        def watch_start(self):
-            monitor = xbmc.Monitor()
-            deadline = time.monotonic() + 45
-            while not self.stopped.is_set() and not monitor.abortRequested():
-                self.flush_status()
-                if not self.playback_ready.is_set() and time.monotonic() >= deadline:
-                    self.pending_status='YouTube is niet gestart. Sluit de trailer en controleer YouTube via Instellen.'
+            if self.stopped.is_set():return
+            if self.pending_status is not None:
+                message=self.pending_status
+                self.pending_status=None
+                self.setProperty('status',message)
+        def run(self):
+            monitor=xbmc.Monitor()
+            deadline=time.monotonic()+45
+            sent=False
+            try:
+                self.show()
+                while not self.stopped.is_set() and not monitor.abortRequested():
+                    # No GUI calls or player.stop from window callbacks or a worker
+                    # holding a lock. YouTube is free to show its own dialogs.
+                    if self.started and not sent:
+                        if monitor.waitForAbort(.1):break
+                        if self.stopped.is_set():break
+                        url='plugin://plugin.video.youtube/play/?'+urlencode({'video_id':self.video['key'],'audio_only':'false','ask_for_quality':'false'})
+                        xbmc.executebuiltin('PlayMedia('+url+',1)')
+                        sent=True
                     self.flush_status()
-                    return
-                if self.stopped.wait(0.2):return
+                    if not self.playback_ready.is_set() and time.monotonic()>=deadline:
+                        self.setProperty('status','YouTube is niet gestart. Sluit de trailer en controleer YouTube via Instellen.')
+                        self.playback_ready.set()
+                    if (self.player.isPlayingVideo() and xbmcgui.getCurrentWindowId()!=self.window_id
+                            and xbmcgui.getCurrentWindowDialogId()==9999):
+                        self.show()
+                        self.pending_status=''
+                    if monitor.waitForAbort(.1):break
+            finally:
+                self.stopped.set()
+                self.player.stop()
+                super().close()
         def onClick(self,control):
             if control==91:
-                if xbmc.Player().isPlayingVideo():xbmc.executebuiltin('PlayerControl(Play)')
+                if self.player.isPlayingVideo():xbmc.executebuiltin('PlayerControl(Play)')
             elif control==92:self.close()
         def onAction(self,action):
             if action.getId() in (9,10,92,216,247):self.close()
         def close(self):
-            with self.ui_lock:
-                if self.stopped.is_set():return
-                self.stopped.set()
-                self.pending_status=None
-            # Callback handlers never call GUI methods or stop() recursively.
-            self.player.stop()
-            with self.ui_lock:super().close()
+            # The owning script closes the native window after callbacks return.
+            self.stopped.set()
 
     class TrailerPlayer(xbmc.Player):
         def __init__(self, preview):
@@ -439,7 +459,20 @@ def launch(params=None):
         migrate(addon)
         filename='Krispijn-Fuse.xml' if xbmc.getSkinDir().startswith('skin.arctic.fuse.') else 'Krispijn.xml'
         window=Cinema(filename,addon.getAddonInfo('path'),'Default','1080i')
-        window.doModal();window.closed=True
+        while not window.closed:
+            window.doModal()
+            video=window.trailer_video
+            window.trailer_video=None
+            if not video:break
+            filename='Krispijn-Trailer-Fuse.xml' if xbmc.getSkinDir().startswith('skin.arctic.fuse.') else 'Krispijn-Trailer.xml'
+            preview=Trailer(filename,addon.getAddonInfo('path'),'Default','1080i',video=video)
+            try:preview.run()
+            except Exception as error:
+                xbmc.log('Krispijn trailervenster: '+type(error).__name__,xbmc.LOGERROR)
+                xbmcgui.Dialog().ok('Trailer','Het trailervenster kon niet openen. Je keert terug naar de film.')
+            finally:del preview
+        window.closed=True
+        window.catalogue.close()
         with window.condition:window.condition.notify()
         del window
     finally:marker.clearProperty('Krispijn.WindowOpen')

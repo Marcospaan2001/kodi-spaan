@@ -192,3 +192,18 @@ controle van alle Kodi-kerncode of instellingen op het fysieke apparaat.
 
 De uiteindelijke build, 71 automatische controles en de afhankelijkheidscontrole
 zijn geslaagd. Beide skinpakketten zijn ongewijzigd ten opzichte van de vorige release.
+
+## Labcontrole 1.3.6
+
+71 regressiecontroles slagen. Verouderde tests voor de verwijderde trailerwerker
+zijn vervangen door controles van de nieuwe venstereigenaar en de uitgestelde start.
+Nieuwe controles dekken een nog niet beschikbaar native lijstitem, een onvolledige
+sportcache en behoud van resultaten als één bronparser faalt.
+
+In Kodi 21.2 met een lokale H.264/AAC-testvideo zijn afspelen, sluiten en terugkeer
+naar de oorspronkelijke lijst getest: twee items en geselecteerde index 1 bleven
+behouden. Een andere actieve Kodi-pagina tijdens afspelen wordt door het
+trailervenster hersteld. Het sportoverzicht leverde vanuit Kodi 54 voetbalitems op.
+Deze gecontroleerde proef bootst een vensterwissel na, maar bewijst geen volledige
+YouTube-resolutie op de Shield. De precieze oorzaak van de sportfout op de Shield
+is zonder diens log niet vastgesteld; de gevonden kwetsbare paden zijn hersteld.

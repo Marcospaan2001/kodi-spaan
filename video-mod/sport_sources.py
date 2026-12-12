@@ -120,6 +120,9 @@ def events(sport, cache, refresh=False, cancelled=None):
         saved = json.loads(path.read_text(encoding='utf-8'))
         if not isinstance(saved, dict) or not isinstance(saved.get('rows'), list):
             saved = {}
+        if not isinstance(saved.get('provider_times', {}), dict):saved = {}
+        if not isinstance(saved.get('errors', []), list):saved = {}
+        saved['rows'] = [r for r in saved.get('rows', []) if valid_event(r)]
         ttl = 20 if saved.get('errors') else 120
         if not refresh and 0 <= time.time() - saved.get('time', 0) < ttl:
             return [r for r in saved['rows'] if isinstance(r, dict) and r.get('sport') == sport], saved.get('errors', [])
@@ -131,7 +134,8 @@ def events(sport, cache, refresh=False, cancelled=None):
             if provider == 'FawaNews':
                 return parse_fawa(request('http://www.fawanews.sc/', timeout=4)), False
             return parse_center(request('https://streamcenter.st/game-cards/embed', timeout=4)), False
-        except SportError:
+        except Exception:
+            # A changed provider page must not break results from the other source.
             return [], True
     pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix='krispijn-sports')
     futures = {pool.submit(load, provider): provider for provider in PROVIDERS}
@@ -147,10 +151,11 @@ def events(sport, cache, refresh=False, cancelled=None):
                 if failed:
                     errors.append(provider)
                     stamp = saved.get('provider_times', {}).get(provider, saved.get('time', 0))
+                    if not isinstance(stamp,(int,float)):stamp=0
                     if 0 <= time.time() - stamp < 900:
                         result = [dict(r, stale=True) for r in saved.get('rows', [])
                                   if isinstance(r, dict) and r.get('provider') == provider]
-                rows.extend(result)
+                rows.extend(r for r in result if valid_event(r))
                 provider_times[provider] = stamp
         check_cancelled(cancelled)
     finally:
@@ -340,3 +345,10 @@ def hls_variants(lines, base):
                            bandwidth=int(bandwidth[1]) if bandwidth else 0,
                            external=bool(re.search(r'(?:AUDIO|SUBTITLES|VIDEO)="',line))))
     return sorted(result,key=lambda r:(r['height'],r['bandwidth']),reverse=True)
+
+
+def valid_event(row):
+    return (isinstance(row,dict) and row.get('provider') in PROVIDERS
+            and row.get('sport') in SPORTS
+            and all(isinstance(row.get(k),str) for k in ('title','url','detail'))
+            and urlsplit(row['url']).scheme in ('http','https'))
