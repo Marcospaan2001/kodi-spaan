@@ -207,3 +207,10 @@ trailervenster hersteld. Het sportoverzicht leverde vanuit Kodi 54 voetbalitems 
 Deze gecontroleerde proef bootst een vensterwissel na, maar bewijst geen volledige
 YouTube-resolutie op de Shield. De precieze oorzaak van de sportfout op de Shield
 is zonder diens log niet vastgesteld; de gevonden kwetsbare paden zijn hersteld.
+
+
+## Video 1.3.7: trailers verwijderd
+
+De trailerknop, het trailervenster en de YouTube-instellingen zijn op verzoek verwijderd. Hele beschrijving staat nu direct naast de afspeelknop. De hub start geen YouTube-trailers meer. Een bestaande losse YouTube-installatie blijft behouden. Eerdere trailerinstructies hierboven gelden niet meer.
+
+Validatie: 63 tests geslaagd; verouderde trailertests verwijderd. Navigatie en sportdetails blijven getest. Beide skin-zips zijn bytegelijk gebleven. De nieuwe video-zip bevat geen eigen trailervenster of trailerconfiguratiemodule.

@@ -45,15 +45,9 @@ def launch(params=None):
             self.positions={}
             self.detail_key=None
             self.last_sport=''
-            self.trailer_video=None
-            self.return_focus=50
-            self.suspended=False
 
         def onInit(self):
-            self.suspended=False
-            if self.started:
-                self.setFocusId(self.return_focus)
-                return
+            if self.started:return
             self.started=True
             nav=self.getControl(50)
             for key,title in NAV: nav.addItem(xbmcgui.ListItem(label=title))
@@ -205,7 +199,6 @@ def launch(params=None):
             self.focus_details()
 
         def focus_details(self):
-            if getattr(self,'suspended',False):return
             if self.getFocusId() in (60,62,63):self.active_list=self.getFocusId()
             welcoming=self.section=='home' and self.getFocusId()==50
             self.setProperty('welcome','true' if welcoming else '')
@@ -254,7 +247,6 @@ def launch(params=None):
                 query=xbmcgui.Dialog().input('Zoek films en series',defaultt=self.query).strip()
                 if len(query)>=2:self.history=[];self.load('search',query=query);self.setFocusId(60)
                 return
-            if control==74:self.show_trailer();return
             if control==75:
                 row=self.selected()
                 if row:xbmcgui.Dialog().textviewer(row.get('title') or row.get('name','Beschrijving'),row.get('overview') or 'Geen beschrijving beschikbaar.')
@@ -296,48 +288,6 @@ def launch(params=None):
             elif control==72 and self.page<self.pages:self.load(self.section,self.page+1,self.query,self.extra)
             elif control in (73,82):self.load(self.section,self.page,self.query,self.extra)
 
-        def show_trailer(self):
-            row=self.selected()
-            if not row or row['krispijn_type'] in ('sport_event','tv_channel'):return
-            if not xbmc.getCondVisibility('System.HasAddon(plugin.video.youtube)'):
-                if xbmcgui.Dialog().yesno('Trailers','Voor trailers is de YouTube-add-on nodig. Nu installeren?'):
-                    xbmc.executebuiltin('InstallAddon(plugin.video.youtube)')
-                return
-            try:
-                from modules.krispijn_trailer_setup import apply
-                apply()
-            except (OSError,ValueError,RuntimeError,AttributeError):
-                xbmcgui.Dialog().notification('Trailers','YouTube-profiel kon niet worden ingesteld; zie Instellen.',time=5000)
-            progress=xbmcgui.DialogProgress()
-            progress.create('Trailer','Trailer ophalen…')
-            result={}
-            def lookup():
-                try:result['video']=self.catalogue.trailer(row)
-                except Exception as error:
-                    result['error']=True
-                    xbmc.log('Krispijn trailer: '+type(error).__name__,xbmc.LOGERROR)
-            task=threading.Thread(target=lookup,daemon=True);task.start()
-            monitor=xbmc.Monitor()
-            while task.is_alive():
-                if progress.iscanceled() or monitor.waitForAbort(.1):progress.close();return
-            cancelled=progress.iscanceled() or monitor.abortRequested()
-            progress.close()
-            if cancelled:return
-            if result.get('error'):
-                xbmcgui.Dialog().ok('Trailer','De trailerinformatie is tijdelijk niet beschikbaar.');return
-            video=result.get('video')
-            if not video:
-                xbmcgui.Dialog().ok('Trailer','Voor deze titel is geen trailer beschikbaar.');return
-            if xbmc.Player().isPlayingVideo():
-                if not xbmcgui.Dialog().yesno('Trailer bekijken','De huidige video wordt gestopt. Trailer starten?'):return
-                xbmc.Player().stop()
-            # Return from the hub callback before opening another native window.
-            self.trailer_video=video
-            self.suspended=True
-            self.generation+=1
-            self.return_focus=self.getFocusId()
-            super().close()
-
         def filters(self):
             dialog=xbmcgui.Dialog();choice=dialog.select('Wat wil je zien?',['Films','Series'])
             if choice<0:return
@@ -353,7 +303,7 @@ def launch(params=None):
 
         def settings(self):
             dialog=xbmcgui.Dialog()
-            selection=dialog.select('Instellen',[offline_status(addon),'OpenSubtitles (optioneel)','Uitgebreide instellingen','Over Familie Krispijn','YouTube en trailers'])
+            selection=dialog.select('Instellen',[offline_status(addon),'OpenSubtitles (optioneel)','Uitgebreide instellingen','Over Familie Krispijn'])
             if selection==0:manage_accounts();self.setProperty('account',offline_status(addon))
             elif selection==1:
                 sid='service.subtitles.opensubtitles-com'
@@ -361,11 +311,6 @@ def launch(params=None):
                 else:xbmc.executebuiltin('InstallAddon('+sid+')')
             elif selection==2:addon.openSettings()
             elif selection==3:dialog.ok('Familie Krispijn','Een avond voor ons samen.[CR]Versie '+addon.getAddonInfo('version')+'[CR]TMDb levert de catalogus en scores.[CR]Gebaseerd op POV van kodifitzwell, GPL-3.0. Skin: Arctic Fuse van jurialmunkey, CC BY-NC-SA 4.0.')
-
-            elif selection==4:
-                from modules.krispijn_trailer_setup import manage as manage_trailers
-                try:manage_trailers()
-                except (OSError,ValueError,RuntimeError,AttributeError):dialog.ok('YouTube','Deze instellingen konden niet worden aangepast. Open de YouTube-add-oninstellingen.')
 
         def close(self):
             self.closed=True
@@ -377,100 +322,11 @@ def launch(params=None):
             except OSError:pass
             super().close()
 
-    class Trailer(xbmcgui.WindowXML):
-        def __init__(self,*args,**kwargs):
-            self.video=kwargs.pop('video')
-            self.started=False
-            self.stopped=threading.Event()
-            self.playback_ready=threading.Event()
-            self.pending_status=None
-            super().__init__(*args,**kwargs)
-            self.player=TrailerPlayer(self)
-        def onInit(self):
-            self.window_id=xbmcgui.getCurrentWindowId()
-            self.started=True
-            self.setProperty('title',self.video.get('name','Trailer'))
-            self.setFocusId(91)
-            self.setProperty('status',self.pending_status or 'Trailer wordt via YouTube opgehaald…')
-        def flush_status(self):
-            if self.stopped.is_set():return
-            if self.pending_status is not None:
-                message=self.pending_status
-                self.pending_status=None
-                self.setProperty('status',message)
-        def run(self):
-            monitor=xbmc.Monitor()
-            deadline=time.monotonic()+45
-            sent=False
-            try:
-                self.show()
-                while not self.stopped.is_set() and not monitor.abortRequested():
-                    # No GUI calls or player.stop from window callbacks or a worker
-                    # holding a lock. YouTube is free to show its own dialogs.
-                    if self.started and not sent:
-                        if monitor.waitForAbort(.1):break
-                        if self.stopped.is_set():break
-                        url='plugin://plugin.video.youtube/play/?'+urlencode({'video_id':self.video['key'],'audio_only':'false','ask_for_quality':'false'})
-                        xbmc.executebuiltin('PlayMedia('+url+',1)')
-                        sent=True
-                    self.flush_status()
-                    if not self.playback_ready.is_set() and time.monotonic()>=deadline:
-                        self.setProperty('status','YouTube is niet gestart. Sluit de trailer en controleer YouTube via Instellen.')
-                        self.playback_ready.set()
-                    if (self.player.isPlayingVideo() and xbmcgui.getCurrentWindowId()!=self.window_id
-                            and xbmcgui.getCurrentWindowDialogId()==9999):
-                        self.show()
-                        self.pending_status=''
-                    if monitor.waitForAbort(.1):break
-            finally:
-                self.stopped.set()
-                self.player.stop()
-                super().close()
-        def onClick(self,control):
-            if control==91:
-                if self.player.isPlayingVideo():xbmc.executebuiltin('PlayerControl(Play)')
-            elif control==92:self.close()
-        def onAction(self,action):
-            if action.getId() in (9,10,92,216,247):self.close()
-        def close(self):
-            # The owning script closes the native window after callbacks return.
-            self.stopped.set()
-
-    class TrailerPlayer(xbmc.Player):
-        def __init__(self, preview):
-            super().__init__()
-            self.preview = preview
-        def onAVStarted(self):
-            self.preview.playback_ready.set()
-            if self.preview.stopped.is_set():
-                xbmc.executebuiltin('PlayerControl(Stop)')
-            else:self.preview.pending_status=''
-        def onPlayBackError(self):
-            self.preview.playback_ready.set()
-            self.preview.pending_status='YouTube kon de trailer niet afspelen. Open YouTube via Instellen voor de foutmelding.'
-        def onPlayBackEnded(self):
-            self.preview.playback_ready.set()
-            self.preview.pending_status='Trailer afgelopen. Kies Trailer sluiten om terug te gaan.'
-        def onPlayBackStopped(self):
-            self.preview.playback_ready.set()
-            self.preview.pending_status='Trailer gestopt. Kies Trailer sluiten om terug te gaan.'
-
     try:
         migrate(addon)
         filename='Krispijn-Fuse.xml' if xbmc.getSkinDir().startswith('skin.arctic.fuse.') else 'Krispijn.xml'
         window=Cinema(filename,addon.getAddonInfo('path'),'Default','1080i')
-        while not window.closed:
-            window.doModal()
-            video=window.trailer_video
-            window.trailer_video=None
-            if not video:break
-            filename='Krispijn-Trailer-Fuse.xml' if xbmc.getSkinDir().startswith('skin.arctic.fuse.') else 'Krispijn-Trailer.xml'
-            preview=Trailer(filename,addon.getAddonInfo('path'),'Default','1080i',video=video)
-            try:preview.run()
-            except Exception as error:
-                xbmc.log('Krispijn trailervenster: '+type(error).__name__,xbmc.LOGERROR)
-                xbmcgui.Dialog().ok('Trailer','Het trailervenster kon niet openen. Je keert terug naar de film.')
-            finally:del preview
+        window.doModal()
         window.closed=True
         window.catalogue.close()
         with window.condition:window.condition.notify()

@@ -224,30 +224,12 @@
       <textcolor>ffffffff</textcolor>
       <focusedcolor>ff101217</focusedcolor>
       <onleft>50</onleft>
-      <onright>74</onright>
-      <onup>80</onup>
-      <ondown condition="!String.IsEqual(Window.Property(home),true)">60</ondown>
-      <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
-      <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
-      <visible>[!String.IsEqual(Window.Property(welcome),true) + !String.IsEmpty(Window.Property(action))] + !String.IsEqual(Window.Property(sports),true)</visible>
-      <ondown condition="String.IsEqual(Window.Property(home),true)">62</ondown>
-    </control>
-    <control type="button" id="74">
-      <left>690</left>
-      <top>435</top>
-      <width>220</width>
-      <height>44</height>
-      <font>font13</font>
-      <label>Trailer bekijken</label>
-      <textcolor>ffffffff</textcolor>
-      <focusedcolor>ff101217</focusedcolor>
-      <onleft>70</onleft>
       <onright>75</onright>
       <onup>80</onup>
       <ondown condition="!String.IsEqual(Window.Property(home),true)">60</ondown>
       <texturefocus colordiffuse="ffffffff">white.png</texturefocus>
       <texturenofocus colordiffuse="ff30343e">white.png</texturenofocus>
-      <visible>[[!String.IsEqual(Window.Property(welcome),true) + !String.IsEmpty(Window.Property(action))] + !String.IsEqual(Window.Property(sports),true)]</visible>
+      <visible>[!String.IsEqual(Window.Property(welcome),true) + !String.IsEmpty(Window.Property(action))] + !String.IsEqual(Window.Property(sports),true)</visible>
       <ondown condition="String.IsEqual(Window.Property(home),true)">62</ondown>
     </control>
     <control type="label">
@@ -563,7 +545,7 @@
       <visible>String.IsEqual(Window.Property(home),true)</visible>
     </control>
     <control type="button" id="75">
-      <left>930</left>
+      <left>690</left>
       <top>435</top>
       <width>260</width>
       <height>44</height>
@@ -571,7 +553,7 @@
       <label>Hele beschrijving</label>
       <textcolor>ffffffff</textcolor>
       <focusedcolor>ff101217</focusedcolor>
-      <onleft>74</onleft>
+      <onleft>70</onleft>
       <onright>80</onright>
       <onup>80</onup>
       <ondown condition="!String.IsEqual(Window.Property(home),true)">60</ondown>

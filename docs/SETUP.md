@@ -403,3 +403,8 @@ bron niet. Foutlogs bevatten fouttype en bestandslocaties, geen tokens of bron-U
 
 Werk Krispijn Video bij naar 1.3.6 en herstart Kodi. Controleer een trailer en
 open daarna Sport > Voetbal > Vernieuwen. De bestaande indeling blijft behouden.
+
+
+## Video 1.3.7: trailers verwijderd
+
+De trailerknop, het trailervenster en de YouTube-instellingen zijn op verzoek verwijderd. Hele beschrijving staat nu direct naast de afspeelknop. De hub start geen YouTube-trailers meer. Een bestaande losse YouTube-installatie blijft behouden. Eerdere trailerinstructies hierboven gelden niet meer.

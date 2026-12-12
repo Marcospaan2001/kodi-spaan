@@ -131,16 +131,6 @@ class Catalogue:
         except OSError:pass
         return data
 
-    def trailer(self, row):
-        kind='movie' if row['krispijn_type']=='movie' else 'tv'
-        identifier=row.get('krispijn_show_id') or row['id']
-        # Zonder taalfilter: één aanvraag met alle taalvarianten.
-        data=self.cached_raw(f'{kind}/{int(identifier)}/videos')
-        videos=[v for v in (data.get('results') or []) if isinstance(v,dict) and v.get('site')=='YouTube'
-                and v.get('type')=='Trailer' and v.get('key')]
-        videos.sort(key=lambda v:(bool(v.get('official')),v.get('iso_639_1') in ('nl','en'),v.get('published_at','')),reverse=True)
-        return videos[0] if videos else None
-
 
 def from_kodi():
     import xbmcaddon, xbmcvfs
