@@ -42,6 +42,9 @@ def wait_job(title, function, heading='Krispijn Sport', error_types=(), cancella
 
 def play(name, stream):
     import xbmc, xbmcgui
+    quality = stream.get('quality') or 'Kwaliteit onbekend: de bron vermeldt geen resolutie.'
+    if not xbmcgui.Dialog().yesno('Streamkwaliteit', name + '[CR]' + quality, nolabel='Annuleren', yeslabel='Afspelen'):
+        return False
     address = stream['url']
     if stream.get('headers'):
         address += '|' + urlencode(stream['headers'])

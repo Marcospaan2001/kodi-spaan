@@ -362,3 +362,28 @@ Een huidige film wordt bij een trailerpoging pas na het vinden van een trailer
 en je bevestiging gestopt. Annuleren van het ophalen stopt de huidige film niet.
 De laadmelding blijft staan tot Kodi de echte afspeelstart meldt. Een fout of
 het uitblijven van die start geeft uitleg in hetzelfde kleine trailervenster.
+
+## Betrouwbaarheid en bronkwaliteit, Krispijn Video 1.3.5
+
+Trending verbergt toekomstige releases en titels zonder geldige releasedatum, ook
+wanneer resultaten uit de cache komen. De TMDb-trendingvolgorde blijft behouden.
+Een verstreken releasedatum bewijst geen digitale beschikbaarheid of afspeelbare bron.
+
+Instellen > Real-Debrid > Koppeling controleren vernieuwt bij HTTP 401 een verlopen
+OAuth-toegangstoken wanneer vernieuwgegevens beschikbaar zijn. Het nieuwe token
+wordt eerst bij de account-API gecontroleerd en pas daarna opgeslagen. Annuleren
+of een fout laat de bestaande gegevens staan. Een ingetrokken persoonlijke sleutel
+kan niet worden vernieuwd. Voer dan via Persoonlijke API-sleutel gebruiken de actuele
+sleutel van https://real-debrid.com/apitoken in. Deel deze sleutel niet in een chat.
+
+Sport probeert aangeboden HD-kanalen eerst en controleert de hoogste HLS-videovariant.
+Bij een onbereikbare variant volgt een lagere binnen het bestaande tijdsbudget.
+Een masterplaylist blijft behouden wanneer losse audio of ondertitels die vereisen.
+Vóór afspelen verschijnt de geselecteerde of maximaal aangeboden resolutie. Bij
+ontbrekende metadata staat er Kwaliteit onbekend. Je kunt starten of annuleren.
+Een slechte opname wordt hierdoor niet scherper en Full HD is niet gegarandeerd.
+
+De kleine trailerspeler en bestaande indeling blijven behouden. De speler bestaat
+nu al vóór het openen van het venster. Herhaald of vroeg sluiten is veilig.
+Afspeelcallbacks sturen alleen status door en wijzigen geen vensterobjecten direct.
+De statuswerker stopt bij sluiten; een late start wordt via Kodi gestopt.

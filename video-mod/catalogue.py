@@ -93,7 +93,7 @@ class Catalogue:
         cached=None
         try:
             cached=json.loads(file.read_text(encoding='utf-8'))
-            if isinstance(cached['data'], dict) and 0 <= self.clock()-cached['time'] < 900: return dict(cached['data'],stale=False)
+            if isinstance(cached['data'], dict) and 0 <= self.clock()-cached['time'] < 900: return released_catalogue(dict(cached['data'],stale=False), section)
         except (OSError,ValueError,KeyError,TypeError): cached=None
         try:
             data=self.transport(path)
@@ -111,11 +111,11 @@ class Catalogue:
             output={'results':results,'page':page,'total_pages':min(500,data.get('total_pages',1)),'stale':False}
             try:self._save(file, output)
             except OSError:pass
-            return output
+            return released_catalogue(output, section)
         except CatalogueCancelled:
             raise
         except (CatalogueError, OSError):
-            if cached and isinstance(cached.get('data'),dict) and 0 <= self.clock()-cached.get('time',0)<7*86400: return dict(cached['data'],stale=True)
+            if cached and isinstance(cached.get('data'),dict) and 0 <= self.clock()-cached.get('time',0)<7*86400: return released_catalogue(dict(cached['data'],stale=True), section)
             raise
 
     def cached_raw(self, path, ttl=86400):
@@ -172,3 +172,16 @@ def seasonal_selection(today=None):
     else:
         title = 'Samen op de bank'; base['with_genres'] = '18|35'
     return title, base
+
+
+def released_catalogue(data, section, today=None):
+    """Trending behoudt zijn volgorde, maar toont geen toekomstige/onbekende releases."""
+    if section != 'trending':return data
+    today = today or date.today()
+    results = []
+    for row in data.get('results', []):
+        value = row.get('first_air_date') if row.get('krispijn_type') == 'tvshow' else row.get('release_date')
+        try:released = date.fromisoformat(value or '')
+        except (ValueError,TypeError):continue
+        if released <= today:results.append(row)
+    return dict(data,results=results)

@@ -164,3 +164,31 @@ niet de bereikbaarheid of daadwerkelijke decodering van een YouTube-video.
 ## Zoektijd bij films en series vanaf 1.3.4
 
 Zoek twee keer naar streams voor dezelfde titel. Vergelijk in kodi.log de regels met `Krispijn zoektijd`. Die tonen de tijd voor voorbereiden, bronnen zoeken en beschikbaarheid controleren als de betreffende stap wordt uitgevoerd. Noteer ook wanneer de keuzelijst op de Shield verschijnt.
+
+## Controles voor 1.3.5
+
+De regressiecontroles omvatten vernieuwen na HTTP 401, behoud van oude tokens bij
+een geweigerd nieuw token, verlopen persoonlijke sleutels, releasefilters in de
+cache, 1080p boven 720p, terugval bij een offline variant en behoud van externe audio.
+
+Het geïsoleerde Linux-lab draait Kodi 21.2. Een lokale H.264/AAC-testvideo speelt
+in het kleine trailervenster; openen en sluiten laten Kodi draaien. Er is een
+fout gevonden en hersteld bij sluiten voordat onInit de speler kon maken.
+De officiële YouTube-add-on 7.4.4 en InputStream Adaptive 21.5.9 zijn geïnstalleerd.
+De online YouTube-proef bereikte een instelscherm en bevestigt nog geen trailerbeeld.
+Er is geen bewezen reproductie van de Shield-crash en geen persoonlijke
+Real-Debrid-accountkoppeling getest. De tests gebruiken geen privéaccounts.
+
+Op de Shield: werk Krispijn Video bij, herstart Kodi, controleer Real-Debrid,
+open en sluit een trailer, bekijk Trending en start een sportstream via de nieuwe
+kwaliteitsmelding. Bij een resterende crash is kodi.log van die poging nodig.
+
+Brede controle: de opstartservice doet nog uitsluitend lokale initialisatie;
+blur en de TMDbHelper-service blijven in de snelle configuratie uit. De bestaande
+Engelse audio- en Nederlandse ondertitelvoorkeuren, handmatig vernieuwen,
+annuleren van bronzoeken en beperkte cataloguscache blijven behouden.
+Dit is een controle van onze build en relevante integraties, geen volledige
+controle van alle Kodi-kerncode of instellingen op het fysieke apparaat.
+
+De uiteindelijke build, 71 automatische controles en de afhankelijkheidscontrole
+zijn geslaagd. Beide skinpakketten zijn ongewijzigd ten opzichte van de vorige release.

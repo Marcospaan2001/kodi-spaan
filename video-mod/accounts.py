@@ -12,7 +12,9 @@ CLIENT = 'X245A4XAIBGVM'
 
 
 class AccountError(Exception):
-    pass
+    def __init__(self, message, status=None):
+        super().__init__(message)
+        self.status = status
 
 
 class Cancelled(Exception):
@@ -43,11 +45,13 @@ def request(path, data=None, token='', pending=False):
             message = 'Real-Debrid ontvangt te veel aanvragen. Wacht even en probeer opnieuw.'
         elif body.get('error') == 'wrong_parameter':
             message = 'Real-Debrid weigert de koppelcode voor deze toepassing (HTTP %s). Kies Persoonlijke API-sleutel gebruiken bij Instellen > Real-Debrid.' % error.code
-        elif error.code in (401, 403):
+        elif error.code == 401:
+            message = 'Real-Debrid accepteert deze aanmelding niet meer (HTTP 401). Controleer je koppeling of vervang de persoonlijke API-sleutel. De oude gegevens worden niet gewist.'
+        elif error.code == 403:
             message = 'Real-Debrid weigert deze aanvraag (HTTP %s). Controleer je verbinding en probeer opnieuw. Je bestaande koppeling blijft bewaard.' % error.code
         else:
             message = 'Real-Debrid is tijdelijk niet beschikbaar (HTTP %s). Probeer later opnieuw.' % error.code
-        raise AccountError(message) from None
+        raise AccountError(message, status=error.code) from None
     except (OSError, ValueError):
         raise AccountError('Real-Debrid is nu niet bereikbaar of gaf een ongeldig antwoord. Controleer internet en de datum en tijd van het apparaat. Je bestaande koppeling blijft bewaard.') from None
     if pending and isinstance(result, dict) and result.get('error') in ('authorization_pending', 'bad_token'):
@@ -84,6 +88,29 @@ def verify(addon, token=None, persist=True):
         addon.setSetting('krispijn.rd.state', state)
         addon.setSetting('krispijn.rd.checked', str(time.time()))
     return user, state
+
+
+
+def check_connection(addon):
+    """Netwerkwerk zonder writes: vernieuw verlopen OAuth-toegang en verifieer eerst."""
+    values = {}
+    try:
+        user,state = verify(addon, persist=False)
+    except AccountError as error:
+        if error.status != 401:raise
+        refresh = addon.getSetting('rd.refresh')
+        client = addon.getSetting('rd.client_id')
+        secret = addon.getSetting('rd.secret')
+        if not (refresh and client and secret):
+            raise AccountError('Deze aanmelding is ongeldig of ingetrokken (HTTP 401) en kan niet automatisch worden vernieuwd. Open real-debrid.com/apitoken en voer de huidige sleutel opnieuw in via Persoonlijke API-sleutel gebruiken.',status=401) from None
+        data = request('oauth/v2/token', {'client_id':client,'client_secret':secret,'code':refresh,'grant_type':'http://oauth.net/grant_type/device/1.0'})
+        if not isinstance(data.get('access_token'),str) or not data['access_token']:
+            raise AccountError('Real-Debrid kon de aanmelding niet vernieuwen. Koppel opnieuw.')
+        user,state = verify(addon,data['access_token'],persist=False)
+        values['rd.token'] = data['access_token']
+        if isinstance(data.get('refresh_token'),str) and data['refresh_token']:values['rd.refresh'] = data['refresh_token']
+    values.update({'krispijn.rd.state':state,'krispijn.rd.checked':str(time.time())})
+    return user,state,values
 
 
 def _await(function, progress, monitor):
@@ -218,8 +245,8 @@ def manage():
             progress = xbmcgui.DialogProgress()
             progress.create('Real-Debrid controleren', 'Account controleren…')
             try:
-                user, state = _await(lambda: verify(addon, persist=False), progress, xbmc.Monitor())
-                _store(addon, {'krispijn.rd.state': state, 'krispijn.rd.checked': str(time.time())})
+                user, state, values = _await(lambda: check_connection(addon), progress, xbmc.Monitor())
+                _store(addon, values)
             finally:
                 progress.close()
             dialog.ok('Real-Debrid gecontroleerd', user['username'] + '[CR]' + state)

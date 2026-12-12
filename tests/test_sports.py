@@ -104,7 +104,8 @@ class Sports(unittest.TestCase):
         media.geturl = lambda: 'https://example.org/live.m3u8'
         with patch.object(sport, 'urlopen', side_effect=[master, media]):
             result = sport.playable_stream([dict(url=master.geturl())])
-        self.assertEqual(result['quality'], 'Bron biedt maximaal 720p')
+        self.assertEqual(result['quality'], 'Geselecteerde variant: 720p')
+        self.assertEqual(result['url'], 'https://example.org/live.m3u8')
 
 
 if __name__ == '__main__':

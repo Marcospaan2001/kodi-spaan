@@ -43,6 +43,20 @@ class Trailers(unittest.TestCase):
         with patch.object(threading, 'Thread'):
             self.preview.onInit()
 
+    def test_callbacks_do_not_touch_native_window(self):
+        self.preview.setProperty = Mock()
+        self.preview.player.onPlayBackError()
+        self.preview.setProperty.assert_not_called()
+        self.preview.flush_status()
+        self.preview.setProperty.assert_called_once()
+
+    def test_close_before_oninit_and_duplicate_close_are_safe(self):
+        preview = self.namespace['Trailer'](video={'key':'fixture'})
+        preview.close()
+        preview.close()
+        preview.player.stop.assert_called_once()
+        self.assertTrue(preview.closed)
+
     def test_player_is_scheduled_after_window_initialisation(self):
         self.assertIsInstance(self.preview, Window)
         command, = self.xbmc.executebuiltin.call_args.args
@@ -53,8 +67,10 @@ class Trailers(unittest.TestCase):
 
     def test_failure_and_end_are_visible(self):
         self.preview.player.onPlayBackError()
+        self.preview.flush_status()
         self.assertIn('niet afspelen', self.preview.properties['status'])
         self.preview.player.onPlayBackEnded()
+        self.preview.flush_status()
         self.assertIn('afgelopen', self.preview.properties['status'])
 
     def test_close_stops_late_playback(self):
@@ -62,10 +78,12 @@ class Trailers(unittest.TestCase):
         self.assertTrue(self.preview.closed)
         self.assertTrue(self.preview.stopped.is_set())
         self.preview.player.onAVStarted()
-        self.assertEqual(self.preview.player.stop.call_count, 2)
+        self.assertEqual(self.preview.player.stop.call_count, 1)
+        self.xbmc.executebuiltin.assert_called_with('PlayerControl(Stop)')
 
     def test_success_clears_loading(self):
         self.preview.player.onAVStarted()
+        self.preview.flush_status()
         self.assertEqual(self.preview.properties['status'], '')
 
     def test_timeout_provides_actionable_feedback(self):
@@ -85,7 +103,7 @@ class Trailers(unittest.TestCase):
         self.preview.player.onPlayBackError()
         self.xbmc.Monitor.return_value.abortRequested.return_value = False
         self.namespace['time'].monotonic.return_value = 100
-        self.preview.watch_start()
+        self.preview.flush_status()
         self.assertIn('niet afspelen', self.preview.properties['status'])
 
     def trailer_lookup(self, video, cancelled=False):

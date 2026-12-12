@@ -199,6 +199,7 @@ def resolve_candidates(row, cancelled=None, deadline=None):
             entries = json.loads(raw)
             if not isinstance(entries, list):
                 raise ValueError('Ongeldige kanalenlijst')
+            entries.sort(key=lambda e: isinstance(e, dict) and e.get('hd') is True, reverse=True)
             addresses = list(dict.fromkeys(e['embedUrl'] for e in entries
                              if isinstance(e, dict) and isinstance(e.get('embedUrl'), str)
                              and urlsplit(e['embedUrl']).scheme in ('http', 'https')))[:3]
@@ -250,8 +251,9 @@ def find_stream(row, cancelled=None):
     raise last_error or SportError('Geen beschikbare stream voor deze uitzending')
 
 
-def playable_stream(sources, cancelled=None, deadline=None):
+def playable_stream(sources, cancelled=None, deadline=None, _depth=0):
     """Probeer CDN-alternatieven voordat een onbeschikbare HLS-bron naar Kodi gaat."""
+    if _depth >= 3:raise SportError('Te veel geneste afspeellijsten')
     for stream in sources[:4]:
         check_cancelled(cancelled, deadline)
         address = stream.get('url', '')
@@ -276,16 +278,17 @@ def playable_stream(sources, cancelled=None, deadline=None):
                     raise SportError('De bron geeft geen HLS-afspeellijst')
                 lines = [line.strip() for line in text.splitlines()]
                 if '#EXT-X-STREAM-INF:' in text:
-                    heights = [int(h) for h in re.findall(r'RESOLUTION=\d+x(\d+)', text)]
-                    if heights:
-                        quality = 'Bron biedt maximaal ' + str(max(heights)) + 'p'
-                    variant = next((lines[i + 1] for i, line in enumerate(lines[:-1])
-                                    if line.startswith('#EXT-X-STREAM-INF:')
-                                    and lines[i + 1] and not lines[i + 1].startswith('#')), None)
-                    if not variant:
-                        raise SportError('Geen videovariant beschikbaar')
-                    address = urljoin(final_url, variant)
-                    continue
+                    variants = hls_variants(lines, final_url)
+                    if not variants:raise SportError('Geen videovariant beschikbaar')
+                    for variant in variants[:4]:
+                        try:
+                            chosen = playable_stream([dict(stream,url=variant['url'])],cancelled,deadline,_depth+1)
+                            if variant['external'] or not variant['height']:
+                                return dict(stream,quality='Bron biedt maximaal '+str(variants[0]['height'])+'p') if variants[0]['height'] else stream
+                            return dict(chosen,quality='Geselecteerde variant: '+str(variant['height'])+'p')
+                        except SportCancelled:raise
+                        except SportError:continue
+                    raise SportError('Geen bereikbare videovariant')
                 if not any(line.startswith('#EXTINF:') for line in lines):
                     raise SportError('De uitzending is nog niet begonnen')
                 if not any(line and not line.startswith('#') for line in lines):
@@ -320,3 +323,20 @@ def hub_events(sport, profile, addon_path, refresh=False, cancelled=None):
     if errors:
         status += ' | Niet bereikbaar: ' + ', '.join(errors)
     return {'results': results, 'status': status}
+
+
+def hls_variants(lines, base):
+    """Hoogste aangeboden video eerst; behoud master bij externe audio/ondertitels."""
+    result=[]
+    for i,line in enumerate(lines[:-1]):
+        if not line.startswith('#EXT-X-STREAM-INF:'):continue
+        url=lines[i+1]
+        if not url or url.startswith('#'):continue
+        resolution=re.search(r'RESOLUTION=\d+x(\d+)',line)
+        bandwidth=re.search(r'(?:^|,)BANDWIDTH=(\d+)',line.split(':',1)[1])
+        codecs=re.search(r'CODECS="([^"]+)"',line)
+        if codecs and not resolution and not re.search(r'avc|hvc|hev|vp0?9|av01',codecs[1],re.I):continue
+        result.append(dict(url=urljoin(base,url),height=int(resolution[1]) if resolution else 0,
+                           bandwidth=int(bandwidth[1]) if bandwidth else 0,
+                           external=bool(re.search(r'(?:AUDIO|SUBTITLES|VIDEO)="',line))))
+    return sorted(result,key=lambda r:(r['height'],r['bandwidth']),reverse=True)

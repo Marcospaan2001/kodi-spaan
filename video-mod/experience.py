@@ -370,29 +370,37 @@ def launch(params=None):
             self.stopped=threading.Event()
             self.playback_ready=threading.Event()
             super().__init__(*args,**kwargs)
+            self.ui_lock=threading.RLock()
+            self.pending_status=None
+            self.player=TrailerPlayer(self)
         def onInit(self):
-            if self.started:return
+            if self.started or self.stopped.is_set():return
             self.started=True
             self.setProperty('title',self.video.get('name','Trailer'))
             self.setFocusId(91)
             url='plugin://plugin.video.youtube/play/?'+urlencode({'video_id':self.video['key'],'audio_only':'false','ask_for_quality':'false'})
-            self.player = TrailerPlayer(self)
             self.setProperty('status', 'Trailer wordt via YouTube opgehaald…')
             # PlayMedia plant de resolver buiten onInit, zodat het videovenster
             # eerst kan worden getekend en YouTube zijn eigen dialogen kan openen.
             xbmc.executebuiltin('PlayMedia(' + url + ',1)')
             threading.Thread(target=self.watch_start, daemon=True).start()
+        def flush_status(self):
+            with self.ui_lock:
+                if self.stopped.is_set():return
+                if self.pending_status is not None:
+                    message=self.pending_status
+                    self.pending_status=None
+                    self.setProperty('status',message)
         def watch_start(self):
             monitor = xbmc.Monitor()
             deadline = time.monotonic() + 45
             while not self.stopped.is_set() and not monitor.abortRequested():
-                if self.playback_ready.is_set():
+                self.flush_status()
+                if not self.playback_ready.is_set() and time.monotonic() >= deadline:
+                    self.pending_status='YouTube is niet gestart. Sluit de trailer en controleer YouTube via Instellen.'
+                    self.flush_status()
                     return
-                if time.monotonic() >= deadline:
-                    self.setProperty('status', 'YouTube is niet gestart. Sluit de trailer en controleer YouTube via Instellen.')
-                    return
-                if self.stopped.wait(0.2):
-                    return
+                if self.stopped.wait(0.2):return
         def onClick(self,control):
             if control==91:
                 if xbmc.Player().isPlayingVideo():xbmc.executebuiltin('PlayerControl(Play)')
@@ -400,9 +408,13 @@ def launch(params=None):
         def onAction(self,action):
             if action.getId() in (9,10,92,216,247):self.close()
         def close(self):
-            self.stopped.set()
+            with self.ui_lock:
+                if self.stopped.is_set():return
+                self.stopped.set()
+                self.pending_status=None
+            # Callback handlers never call GUI methods or stop() recursively.
             self.player.stop()
-            super().close()
+            with self.ui_lock:super().close()
 
     class TrailerPlayer(xbmc.Player):
         def __init__(self, preview):
@@ -411,22 +423,17 @@ def launch(params=None):
         def onAVStarted(self):
             self.preview.playback_ready.set()
             if self.preview.stopped.is_set():
-                self.stop()
-            else:
-                self.preview.setProperty('status', '')
+                xbmc.executebuiltin('PlayerControl(Stop)')
+            else:self.preview.pending_status=''
         def onPlayBackError(self):
             self.preview.playback_ready.set()
-            if not self.preview.stopped.is_set():
-                self.preview.setProperty('status', 'YouTube kon de trailer niet afspelen. Open YouTube via Instellen voor de foutmelding.')
+            self.preview.pending_status='YouTube kon de trailer niet afspelen. Open YouTube via Instellen voor de foutmelding.'
         def onPlayBackEnded(self):
             self.preview.playback_ready.set()
-            if not self.preview.stopped.is_set():
-                self.preview.setProperty('status', 'Trailer afgelopen. Kies Trailer sluiten om terug te gaan.')
-
+            self.preview.pending_status='Trailer afgelopen. Kies Trailer sluiten om terug te gaan.'
         def onPlayBackStopped(self):
             self.preview.playback_ready.set()
-            if not self.preview.stopped.is_set():
-                self.preview.setProperty('status', 'Trailer gestopt. Kies Trailer sluiten om terug te gaan.')
+            self.preview.pending_status='Trailer gestopt. Kies Trailer sluiten om terug te gaan.'
 
     try:
         migrate(addon)
